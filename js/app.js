@@ -16,13 +16,8 @@ window.Manasa.Pages = window.Manasa.Pages || {};
   M.haptic = M.haptic || function (ms) { if (navigator.vibrate) { try { navigator.vibrate(ms || 8); } catch (e) {} } };
   M.esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
 
-  /* who is signed in (set by the login page); the demo falls back to a sample user */
-  M.user = function (fallbackRole) {
-    var u = null;
-    try { u = JSON.parse(sessionStorage.getItem('manasa:user') || 'null'); } catch (e) {}
-    if (!u || (fallbackRole && u.role !== fallbackRole)) u = fallbackRole === 'teacher' ? { id: '20117', role: 'teacher' } : { id: '10234', role: 'student' };
-    return u;
-  };
+  /* who is signed in: saved by the login page / refreshed from /auth/me (see api.js) */
+  M.user = function () { return M.Api.me(); };
 
   var BRAND =
     '<a class="brand" href="index.html" aria-label="الموقع">' +
@@ -48,7 +43,7 @@ window.Manasa.Pages = window.Manasa.Pages || {};
     var side = document.querySelector('[data-side]'), top = document.querySelector('[data-top]'), tabs = document.querySelector('[data-tabs]');
     var link = function (n) {
       return '<a href="' + n[0] + '"' + (n[0] === o.current ? ' aria-current="page"' : '') + '><svg><use href="#' + n[1] + '"/></svg>' + n[2] +
-        (n[3] ? '<span class="count">' + M.Data.fmt.ar(n[3]) + '</span>' : '') + '</a>';
+        (n[3] ? '<span class="count">' + M.fmt.ar(n[3]) + '</span>' : '') + '</a>';
     };
     if (side) side.innerHTML = BRAND + '<nav class="app-nav" aria-label="القائمة">' + o.nav.map(link).join('') + '</nav>' +
       '<div class="app-user"><span class="av" data-c="' + o.color + '">' + o.initial + '</span><div><b>' + M.esc(o.name) + '</b><small>' + o.sub + '</small></div>' +
@@ -71,12 +66,14 @@ window.Manasa.Pages = window.Manasa.Pages || {};
         a.setAttribute('aria-current', 'page'); M.haptic();
       });
     }
-    document.addEventListener('click', function (e) {
-      if (!e.target.closest('[data-logout]')) return;
-      try { sessionStorage.removeItem('manasa:user'); sessionStorage.removeItem('manasa:look'); } catch (x) {}
-      delete document.documentElement.dataset.loader;
-      M.leave ? M.leave('login.html') : (location.href = 'login.html');
-    });
+    if (!M._logoutBound) {                     /* the shell may be drawn twice (before and after the data loads) */
+      M._logoutBound = true;
+      document.addEventListener('click', function (e) {
+        if (!e.target.closest('[data-logout]')) return;
+        delete document.documentElement.dataset.loader;
+        M.Api.logout().then(function () { M.leave ? M.leave('login.html') : (location.href = 'login.html'); });
+      });
+    }
   }
 
   /* ---------- progress ring ---------- */
@@ -103,7 +100,7 @@ window.Manasa.Pages = window.Manasa.Pages || {};
   function counters(root) {
     (root || document).querySelectorAll('[data-count]').forEach(function (el) {
       if (el._done) return; el._done = true;
-      var to = +el.dataset.count, dec = +(el.dataset.dec || 0), fmt = el.dataset.money ? M.Data.fmt.money : function (n) { return M.Data.fmt.num(n, dec); };
+      var to = +el.dataset.count, dec = +(el.dataset.dec || 0), fmt = el.dataset.money ? M.fmt.money : function (n) { return M.fmt.num(n, dec); };
       var suffix = el.innerHTML.indexOf('<em') !== -1 ? el.innerHTML.slice(el.innerHTML.indexOf('<em')) : '';
       var paint = function (n) { el.innerHTML = fmt(n) + suffix; };
       if (M.reduce()) return paint(to);
@@ -225,13 +222,27 @@ window.Manasa.Pages = window.Manasa.Pages || {};
     if (window.gsap && window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
     if (!document.querySelector('[data-switcher]')) document.body.insertAdjacentHTML('beforeend', SWITCHER);
     var page = document.body.dataset.page;
-    if (page && M.Pages[page]) M.Pages[page]();
-    M.Brand && M.Brand.init();
-    addSymbols();
-    M.Symbols && M.Symbols.init();
-    M.Forms && M.Forms.enhance(document);
-    counters(); fillRings();
-    ripples();
-    intro();
+    /* the pages load their data from the API and return a promise: the counters,
+       rings and entrance run once the page is drawn */
+    var drawn = Promise.resolve();
+    if (page && M.Pages[page]) {
+      if (!M.Api.token()) { M.Api.toLogin(); return; }
+      try { drawn = Promise.resolve(M.Pages[page]()); } catch (e) { drawn = Promise.reject(e); }
+    }
+    drawn.catch(function (e) {
+      var root = document.querySelector('[data-root]');
+      if (root && !(e && e.status === 401)) {
+        root.innerHTML = M.ui.error(M.ui.msg(e));
+        M.ui.onRetry(root, function () { location.reload(); });
+      }
+    }).then(function () {
+      M.Brand && M.Brand.init();
+      addSymbols();
+      M.Symbols && M.Symbols.init();
+      M.Forms && M.Forms.enhance(document);
+      counters(); fillRings();
+      ripples();
+      intro();
+    });
   });
 })(window.Manasa);

@@ -173,8 +173,10 @@ window.Manasa.Pages = window.Manasa.Pages || {};
         return s.length ? day + ': ' + s.join('، ') : '';
       }).filter(Boolean);
       var recLbl = mode() === 'upload' ? ((recFile.files[0] || {}).name || '—') : (rec.has() ? 'تسجيل من المتصفح ✓' : '—');
+      var cSel = form.querySelector('[name="t_country"]');
+      var countryName = cSel && cSel.value && cSel.selectedOptions[0] ? cSel.selectedOptions[0].textContent : '—';
       review.innerHTML =
-        block('البيانات الشخصية', 0, [['الاسم', d.t_name], ['النوع', d.t_gender === 'f' ? 'معلّمة' : 'معلّم'], ['الهاتف', (d.t_code || '') + ' ' + (d.t_phone || '')], ['واتساب', d.t_wa_same ? 'الرقم نفسه' : d.t_wa], ['الدولة', d.t_country], ['الإيميل', d.t_email]]) +
+        block('البيانات الشخصية', 0, [['الاسم', d.t_name], ['النوع', d.t_gender === 'f' ? 'معلّمة' : 'معلّم'], ['الهاتف', (d.t_code || '') + ' ' + (d.t_phone || '')], ['واتساب', d.t_wa_same ? 'الرقم نفسه' : d.t_wa], ['الدولة', countryName], ['الإيميل', d.t_email]]) +
         block('المؤهلات', 1, [['الحفظ', ar(d.t_mem) + ' جزء'], ['الإجازة', d.t_ijaza === 'yes' ? [].concat(d.t_riwaya || []).join('، ') : 'لا توجد'], ['صورة الإجازة', d.t_ijaza === 'yes' ? (d.t_ijaza_file || '—') : '—'], ['الخبرة', ar(d.t_years) + ' سنوات'], ['يدرّس', teaches], ['نبذة', d.t_bio || '—']]) +
         block('التلاوة', 2, [['الملف', recLbl]]) +
         block('المواعيد', 3, [['الساعات', ar(d.t_hours) + ' ساعة أسبوعيًا'], ['الفترات', byDay.join(' · ') || '—']]);
@@ -199,11 +201,58 @@ window.Manasa.Pages = window.Manasa.Pages || {};
         }
         return true;
       },
-      submit: function () { return { ref: 'T-' + String(Math.floor(10000 + Math.random() * 89999)) }; },
+      submit: function (d) { showSubmitError(''); return M.Api.post('/applications/teacher', payload(d)); },
+      onError: function (err, a) {
+        M.Wizard.showErrors(a, err, resolve, function (msg) { showSubmitError(msg); });
+      },
       onDone: function (box, res) {
-        box.querySelector('[data-done-ids]').innerHTML = '<div class="done-id"><span>رقم الطلب</span><b>' + res.ref + '</b></div>';
+        box.querySelector('[data-done-ids]').innerHTML = '<div class="done-id"><span>رقم الطلب</span><b>' + esc(res.reference) + '</b></div>';
       }
     });
+
+    /* ---------- what the API takes (POST /applications/teacher, multipart) ---------- */
+    function digits(v) { return M.Forms.toLatin(v || '').replace(/\D/g, ''); }
+    function payload(d) {
+      var fd = new FormData(), same = !!d.t_wa_same;
+      var add = function (k, v) { if (v !== null && v !== undefined && v !== '') fd.append(k, v); };
+      add('name', d.t_name); add('gender', d.t_gender === 'f' ? 'female' : d.t_gender === 'm' ? 'male' : '');
+      add('phone', digits(d.t_phone)); add('country_code', d.t_code);
+      if (!same) add('whatsapp', M.Forms.toLatin(d.t_wa || '').replace(/[^\d+]/g, ''));
+      add('country_id', d.t_country); add('email', d.t_email);
+      add('password', d.t_pass); add('password_confirmation', d.t_pass2);
+      add('memorized_juz', d.t_mem);
+      var yes = d.t_ijaza === 'yes';
+      add('has_ijazah', yes ? '1' : '0');
+      if (yes) [].concat(d.t_riwaya || []).forEach(function (r) { fd.append('riwayat[]', r); });
+      add('years_experience', d.t_years);
+      [].concat(d.t_teaches || []).forEach(function (t) { fd.append('teaches[]', t); });
+      add('bio', d.t_bio);
+      /* the grid's days start on Saturday (0); the API's start on Sunday (0) */
+      [].concat(d.t_avail || []).forEach(function (v) { fd.append('availability[' + ((+v.charAt(0) + 6) % 7) + '][]', v.charAt(1)); });
+      add('hours_per_week', d.t_hours);
+      var take = mode() === 'upload' ? (recFile.files && recFile.files[0]) : rec.take();
+      if (take) {
+        var ext = take.name ? '' : (/mp4|aac/.test(take.type) ? '.m4a' : /ogg/.test(take.type) ? '.ogg' : '.webm');
+        fd.append('recitation', take, take.name || ('recitation' + ext));
+      }
+      if (yes && ijFile.files && ijFile.files[0]) fd.append('ijazah_file', ijFile.files[0]);
+      fd.append('agree', d.agree && d.agree.length ? '1' : '0');
+      return fd;
+    }
+    /* an API key → the input name and the step that holds it */
+    var FIELDS = { name: ['t_name', 0], gender: ['t_gender', 0], phone: ['t_phone', 0], country_code: ['t_code', 0], whatsapp: ['t_wa', 0], country_id: ['t_country', 0], email: ['t_email', 0], password: ['t_pass', 0],
+      memorized_juz: ['t_mem', 1], has_ijazah: ['t_ijaza', 1], riwayat: ['t_riwaya', 1], years_experience: ['t_years', 1], teaches: ['t_teaches', 1], bio: ['t_bio', 1], ijazah_file: ['t_ijaza_file', 1],
+      recitation: ['t_rec_file', 2], availability: ['t_avail', 3], hours_per_week: ['t_hours', 3], agree: ['agree', 4] };
+    function resolve(key) {
+      var f = FIELDS[key.split('.')[0]];
+      if (!f) return null;
+      /* the recitation lives in the recorder too: its message goes in the red box of that step */
+      if (f[0] === 't_rec_file' && mode() !== 'upload') return null;
+      return { name: f[0], step: f[1] };
+    }
+    review.insertAdjacentHTML('afterend', '<p class="notice notice--error" data-submit-error hidden><svg><use href="#i-alert"/></svg><span></span></p>');
+    var submitErr = form.querySelector('[data-submit-error]');
+    function showSubmitError(msg) { submitErr.querySelector('span').textContent = msg; submitErr.hidden = !msg; }
     syncWa(false); syncIjaza(false); countAvail();
     upBox.hidden = mode() !== 'upload'; recRoot.hidden = mode() === 'upload';
   };

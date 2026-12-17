@@ -1,48 +1,67 @@
 /* =========================================================
-   Shared option lists: phone codes and countries.
-   Fills every <select data-codes> and <select data-countries>.
+   Shared option lists: countries and phone codes, from GET /countries.
+   Fills every <select data-countries> (value = country id) and
+   <select data-codes> (value = phone code). The API checks that the
+   phone code belongs to the chosen country, so the two stay linked.
    ========================================================= */
 window.Manasa = window.Manasa || {};
 
 (function (M) {
   'use strict';
 
-  /* [country, phone code] — Egypt first, then the Arab world, then abroad */
-  var COUNTRIES = [
-    ['مصر', '+20'], ['السعودية', '+966'], ['الإمارات', '+971'], ['الكويت', '+965'], ['قطر', '+974'],
-    ['البحرين', '+973'], ['عُمان', '+968'], ['الأردن', '+962'], ['فلسطين', '+970'], ['لبنان', '+961'],
-    ['سوريا', '+963'], ['العراق', '+964'], ['اليمن', '+967'], ['السودان', '+249'], ['ليبيا', '+218'],
-    ['تونس', '+216'], ['الجزائر', '+213'], ['المغرب', '+212'], ['موريتانيا', '+222'],
-    ['تركيا', '+90'], ['ماليزيا', '+60'], ['إندونيسيا', '+62'], ['باكستان', '+92'],
-    ['بريطانيا', '+44'], ['ألمانيا', '+49'], ['فرنسا', '+33'], ['هولندا', '+31'], ['بلجيكا', '+32'],
-    ['السويد', '+46'], ['إيطاليا', '+39'], ['إسبانيا', '+34'], ['أمريكا', '+1'], ['كندا', '+1'], ['أستراليا', '+61']
-  ];
+  var list = [], loading = null;
 
-  function fill(root) {
+  function load() {
+    if (list.length) return Promise.resolve(list);
+    if (!loading) {
+      loading = M.Api.get('/countries').then(function (r) { list = r.data || []; loading = null; return list; }, function (e) { loading = null; throw e; });
+    }
+    return loading;
+  }
+
+  function fillOne(root) {
     (root || document).querySelectorAll('select[data-codes]').forEach(function (sel) {
       if (sel.options.length) return;
       var seen = {};
-      sel.innerHTML = COUNTRIES.filter(function (c) { if (seen[c[1]]) return false; seen[c[1]] = 1; return true; })
-        .map(function (c, i) { return '<option value="' + c[1] + '"' + (i === 0 ? ' selected' : '') + '>' + c[1] + ' ' + c[0] + '</option>'; }).join('');
+      sel.innerHTML = list.filter(function (c) { if (seen[c.phone_code]) return false; seen[c.phone_code] = 1; return true; })
+        .map(function (c, i) { return '<option value="' + c.phone_code + '"' + (i === 0 ? ' selected' : '') + '>' + c.phone_code + ' ' + M.esc(c.name_ar) + '</option>'; }).join('');
+      if (sel._pending) sel.value = sel._pending;          /* a saved draft (wizard.js) */
     });
     (root || document).querySelectorAll('select[data-countries]').forEach(function (sel) {
-      if (sel.options.length) return;
+      if (sel.options.length > 1) return;
       sel.innerHTML = '<option value="" disabled selected>اختر الدولة</option>' +
-        COUNTRIES.map(function (c) { return '<option>' + c[0] + '</option>'; }).join('') + '<option>دولة أخرى</option>';
+        list.map(function (c) { return '<option value="' + c.id + '" data-code="' + c.phone_code + '">' + M.esc(c.name_ar) + '</option>'; }).join('');
+      if (sel._pending) sel.value = sel._pending;
     });
   }
 
-  /* picking a phone code pre-selects the matching country (and back) */
+  /* fill the selects; if the server is down, say so under the country field and try again when it is touched */
+  function fill(root) {
+    var sels = (root || document).querySelectorAll('select[data-countries]');
+    return load().then(function () { fillOne(root); sels.forEach(function (s) { M.Forms && M.Forms.clearError(s.closest('.field') || s); }); }, function (e) {
+      sels.forEach(function (s) {
+        var field = s.closest('.field') || s;
+        M.Forms && M.Forms.setError(field, 'مش قادرين نحمّل قايمة الدول: ' + M.ui.msg(e) + ' اضغط هنا وجرّب تاني.');
+        var retry = function () { s.removeEventListener('focus', retry); s.removeEventListener('mousedown', retry); fill(root); };
+        s.addEventListener('focus', retry); s.addEventListener('mousedown', retry);
+      });
+    });
+  }
+
+  /* picking a country sets its phone code, and picking a code picks its country */
   function link(form) {
     var code = form.querySelector('select[data-codes]'), country = form.querySelector('select[data-countries]');
     if (!code || !country) return;
+    country.addEventListener('change', function () {
+      var o = country.selectedOptions[0];
+      if (o && o.dataset.code) code.value = o.dataset.code;
+    });
     code.addEventListener('change', function () {
-      if (country.value) return;
-      var hit = COUNTRIES.filter(function (c) { return c[1] === code.value; })[0];
-      if (hit) { country.value = hit[0]; country.dispatchEvent(new Event('change', { bubbles: true })); }
+      var hit = Array.prototype.filter.call(country.options, function (o) { return o.dataset.code === code.value; })[0];
+      if (hit && (!country.value || country.selectedOptions[0].dataset.code !== code.value)) { country.value = hit.value; country.dispatchEvent(new Event('change', { bubbles: true })); }
     });
   }
 
-  fill(document);
-  M.Lists = { COUNTRIES: COUNTRIES, fill: fill, link: link };
+  M.Lists = { fill: fill, link: link, load: load, all: function () { return list; } };
+  document.addEventListener('DOMContentLoaded', function () { fill(document); });
 })(window.Manasa);

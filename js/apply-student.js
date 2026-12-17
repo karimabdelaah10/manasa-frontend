@@ -182,7 +182,9 @@ window.Manasa.Pages = window.Manasa.Pages || {};
       var w = d['for'], html = '';
       var forLbl = { child: 'لطفلي أو أطفالي', self: 'لنفسي', both: 'لي ولأطفالي' }[w];
       var phone = (d.g_code || '') + ' ' + (d.g_phone || '');
-      html += block('الحساب', 1, [['التسجيل', forLbl], ['الاسم', d.g_name], ['الهاتف', phone], ['واتساب', d.g_wa_same && d.g_wa_same.length ? 'الرقم نفسه' : d.g_wa], ['الدولة', d.g_country], ['الإيميل', d.g_email || '—']]);
+      var countrySel = form.querySelector('[name="g_country"]');
+      var countryName = countrySel && countrySel.selectedOptions[0] && countrySel.value ? countrySel.selectedOptions[0].textContent : '—';
+      html += block('الحساب', 1, [['التسجيل', forLbl], ['الاسم', d.g_name], ['الهاتف', phone], ['واتساب', d.g_wa_same && d.g_wa_same.length ? 'الرقم نفسه' : d.g_wa], ['الدولة', countryName], ['الإيميل', d.g_email || '—']]);
       var rows = [];
       if (hasSelf(w)) rows.push(['sub', 'أنت'], ['النوع', label('s_gender', d.s_gender)], ['العمر', label('s_age', d.s_age)], ['المحفوظ', +d.s_mem ? ar(d.s_mem) + ' جزء' : 'لم يبدأ بعد'], ['الهدف', list(d.s_goal)]);
       if (hasKids(w)) kids.forEach(function (id) {
@@ -222,17 +224,76 @@ window.Manasa.Pages = window.Manasa.Pages || {};
           buildPrefs({});
         }
       },
-      submit: function () {
-        /* no backend yet: a request number stands in for the API's answer */
-        return { ref: 'S-' + String(Math.floor(10000 + Math.random() * 89999)) };
+      submit: function (d) {
+        showSubmitError('');
+        return M.Api.post('/applications/student', payload(d));
+      },
+      onError: function (err, a) {
+        M.Wizard.showErrors(a, err, resolve, function (msg) { showSubmitError(msg); });
       },
       onDone: function (box, res, d) {
         var n = (hasSelf(d['for']) ? 1 : 0) + (hasKids(d['for']) ? kids.length : 0);
         box.querySelector('[data-done-ids]').innerHTML =
-          '<div class="done-id"><span>رقم الطلب</span><b>' + res.ref + '</b></div>' +
+          '<div class="done-id"><span>رقم الطلب</span><b>' + esc(res.reference) + '</b></div>' +
           '<div class="done-id"><span>عدد الطلاب</span><b>' + ar(n) + '</b></div>';
       }
     });
+
+    /* ---------- what the API takes (POST /applications/student) ---------- */
+    var DAY_NO = { 'الأحد': 0, 'الإثنين': 1, 'الثلاثاء': 2, 'الأربعاء': 3, 'الخميس': 4, 'الجمعة': 5, 'السبت': 6 };   /* 0 = Sunday */
+    var PREF_KEYS = { type: 'type', teacher_gender: 'tg', days: 'days', times: 'times' };
+    function digits(v) { return M.Forms.toLatin(v || '').replace(/\D/g, ''); }
+    function prefs(p, d) {
+      return {
+        type: { single: 'individual', group: 'group', any: 'any' }[d[p + 'type']],
+        teacher_gender: { m: 'male', f: 'female', any: 'any' }[d[p + 'tg']],
+        days: [].concat(d[p + 'days'] || []).map(function (x) { return DAY_NO[x]; }),
+        times: [].concat(d[p + 'times'] || [])
+      };
+    }
+    function payload(d) {
+      var w = d['for'], same = d.g_wa_same && d.g_wa_same.length;
+      var out = {
+        'for': w,
+        owner: {
+          name: d.g_name, phone: digits(d.g_phone), country_code: d.g_code, whatsapp: same ? null : (M.Forms.toLatin(d.g_wa || '').replace(/[^\d+]/g, '') || null),
+          country_id: d.g_country ? +d.g_country : null, email: d.g_email || null, password: d.g_pass, password_confirmation: d.g_pass2
+        },
+        agree: !!(d.agree && d.agree.length)
+      };
+      if (hasSelf(w)) out.self = { age_range: d.s_age, gender: d.s_gender, memorized_juz: +d.s_mem, goals: [].concat(d.s_goal || []), preferences: prefs('p_s_', d) };
+      if (hasKids(w)) out.children = kids.map(function (id) {
+        var p = 'k' + id + '_';
+        return { name: d[p + 'name'], age: +d[p + 'age'], gender: { boy: 'male', girl: 'female' }[d[p + 'gender']], memorized_juz: +d[p + 'mem'], preferences: prefs('p_k' + id + '_', d) };
+      });
+      return out;
+    }
+    /* an API key ("children.1.preferences.days") → the input name and the step that holds it */
+    function resolve(key) {
+      var p = key.split('.');
+      if (key === 'for') return { name: 'for', step: 0 };
+      if (key === 'agree') return { name: 'agree', step: 4 };
+      if (p[0] === 'owner') {
+        var o = { name: 'g_name', phone: 'g_phone', country_code: 'g_code', whatsapp: 'g_wa', country_id: 'g_country', email: 'g_email', password: 'g_pass' };
+        return o[p[1]] ? { name: o[p[1]], step: 1 } : null;
+      }
+      if (p[0] === 'self') {
+        if (p[1] === 'preferences') return PREF_KEYS[p[2]] ? { name: 'p_s_' + PREF_KEYS[p[2]], step: 3 } : null;
+        var s = { age_range: 's_age', gender: 's_gender', memorized_juz: 's_mem', goals: 's_goal' };
+        return s[p[1]] ? { name: s[p[1]], step: 2 } : null;
+      }
+      if (p[0] === 'children' && p.length > 2) {
+        var id = kids[+p[1]];
+        if (id === undefined) return null;
+        if (p[2] === 'preferences') return PREF_KEYS[p[3]] ? { name: 'p_k' + id + '_' + PREF_KEYS[p[3]], step: 3 } : null;
+        var k = { name: 'name', age: 'age', gender: 'gender', memorized_juz: 'mem' };
+        return k[p[2]] ? { name: 'k' + id + '_' + k[p[2]], step: 2 } : null;
+      }
+      return null;
+    }
+    review.insertAdjacentHTML('afterend', '<p class="notice notice--error" data-submit-error hidden><svg><use href="#i-alert"/></svg><span></span></p>');
+    var submitErr = form.querySelector('[data-submit-error]');
+    function showSubmitError(msg) { submitErr.querySelector('span').textContent = msg; submitErr.hidden = !msg; }
     syncWa(false);
 
     /* arriving from «سجّل طفلك» / «ابدأ رحلتك» on the homepage pre-picks the answer */

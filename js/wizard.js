@@ -155,7 +155,7 @@ window.Manasa = window.Manasa || {};
         form.querySelectorAll('[name="' + n + '"]').forEach(function (el) {
           if (el.type === 'file') return;
           if (el.type === 'radio' || el.type === 'checkbox') el.checked = vals.indexOf(el.value) !== -1;
-          else el.value = vals[0];
+          else { el.value = vals[0]; if (el.tagName === 'SELECT') el._pending = vals[0]; }   /* a select filled from the API later keeps the draft's choice */
         });
       });
       form.querySelectorAll('.pills, .range, .stepper').forEach(function (x) { x._sync && x._sync(); });
@@ -168,6 +168,10 @@ window.Manasa = window.Manasa || {};
       Promise.resolve(cfg.submit ? cfg.submit(data()) : null).then(function (res) {
         clearDraft();
         setTimeout(function () { done(res); }, 900);
+      }, function (err) {
+        /* the server said no: free the button and let the page show where */
+        submitBtn.classList.remove('is-loading'); submitBtn.disabled = false;
+        if (cfg.onError) cfg.onError(err, api);
       });
     }
     function done(res) {
@@ -247,5 +251,32 @@ window.Manasa = window.Manasa || {};
     M.haptic && M.haptic([10, 60, 20]);
   };
 
-  M.Wizard = { create: create };
+  /* The API's 422 answer → the right step and the right field.
+     errors:  { "owner.phone": ["…"], … } (the API's own Arabic messages)
+     resolve: key → { name: <input name>, step: <step index> } or null for «not a field»
+     general: called with the messages that belong to no field (or any other failure) */
+  function showErrors(api, err, resolve, general) {
+    var errors = (err && err.errors) || {}, items = [], loose = [];
+    Object.keys(errors).forEach(function (k) {
+      var r = resolve(k), msg = [].concat(errors[k])[0];
+      if (r) items.push({ name: r.name, step: r.step, msg: msg }); else loose.push(msg);
+    });
+    if (!items.length) { general(loose.join(' ') || M.ui.msg(err)); return; }
+    items.sort(function (a, b) { return a.step - b.step; });
+    var at = items[0].step;
+    var paint = function () {
+      items.forEach(function (i) {
+        var el = api.form.querySelector('[name="' + i.name + '"]'), field = el && el.closest('.field');
+        if (field) M.Forms.setError(field, i.msg); else loose.push(i.msg);
+      });
+      if (loose.length) general(loose.join(' '));
+      var bad = api.form.querySelector('.field.has-error');
+      if (bad) bad.scrollIntoView({ block: 'center', behavior: reduce() ? 'auto' : 'smooth' });
+      M.haptic && M.haptic([12, 40, 12]);
+    };
+    api.go(api.steps[at]);
+    setTimeout(paint, reduce() ? 0 : 750);
+  }
+
+  M.Wizard = { create: create, showErrors: showErrors };
 })(window.Manasa);

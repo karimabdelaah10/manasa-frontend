@@ -60,6 +60,12 @@ images/
 - Built page by page, section by section.
 - «النقش المتحرك» = the background line symbols (css/symbols.css + js/symbols.js): 38 Islamic line icons scattered at random; each line draws slowly, rests, then erases slowly (21–32s per cycle).
 
+## API
+
+`js/api.js` talks to `manasa-backend` (`/api/v1`). On `localhost` / `127.0.0.1` it uses `http://localhost:8085/api/v1`. Anywhere else it needs the address set before `api.js` loads, e.g. `<script>window.MANASA_API = 'https://…/api/v1'</script>`; without it the pages say «السيرفر مش متاح». The backend's CORS list (`CORS_ALLOWED_ORIGINS`) must include the page's origin.
+
+The access token lives in `localStorage` (`manasa:token`); the signed-in user in `sessionStorage` (`manasa:me`). `js/data.js` (the old demo data) is no longer loaded by any page.
+
 ## Cache busting
 
 Every local css/js link in index.html carries `?v=<timestamp>`. Bump it on each deploy so browsers (and phones) load the new files:
