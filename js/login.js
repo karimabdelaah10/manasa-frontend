@@ -70,6 +70,8 @@ window.Manasa.Pages = window.Manasa.Pages || {};
       var r = role();
       var number = F.toLatin(sharedInput.value.trim());
       var body = { role: r, phone: F.toLatin(phone.value).replace(/\D/g, ''), password: form.querySelector('[name="password"]').value };
+      var code = form.querySelector('[name="code"]');
+      if (code && code.value) body.country_code = code.value;
       if (r === 'student' && number) body.student_number = number;
 
       btn.classList.add('is-loading'); btn.disabled = true;
