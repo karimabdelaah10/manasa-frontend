@@ -106,13 +106,7 @@
           <label for="login-phone">رقم الهاتف</label>
           <div class="control control--phone control--select">
             <input id="login-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="01xxxxxxxxx" required pattern="[0-9 ]{7,15}" data-msg="اكتب رقم هاتفك" data-msg-pattern="الرقم غير صحيح، اكتبه أرقامًا فقط">
-            <select name="code" aria-label="كود الدولة">
-              <option value="+20" selected>+20 مصر</option><option value="+966">+966 السعودية</option><option value="+971">+971 الإمارات</option>
-              <option value="+965">+965 الكويت</option><option value="+974">+974 قطر</option><option value="+973">+973 البحرين</option>
-              <option value="+968">+968 عُمان</option><option value="+962">+962 الأردن</option><option value="+212">+212 المغرب</option>
-              <option value="+213">+213 الجزائر</option><option value="+216">+216 تونس</option><option value="+44">+44 بريطانيا</option>
-              <option value="+1">+1 أمريكا وكندا</option><option value="+49">+49 ألمانيا</option>
-            </select>
+            <select name="code" aria-label="كود الدولة" data-codes></select>
           </div>
         </div>
 
@@ -166,7 +160,8 @@
   <script src="js/forms.js?v=202612160830"></script>
   <script src="js/sparkle.js?v=202612160830"></script>
   <script src="js/api.js?v=202612171300"></script>
-  <script src="js/login.js?v=202612171315"></script>
+  <script src="js/lists.js?v=202612171400"></script>
+  <script src="js/login.js?v=202612171400"></script>
   <script src="js/transitions.js?v=202612160830"></script>
   <script src="js/pageturn.js?v=202612160830"></script>
   <script src="js/auth.js?v=202612160830"></script>

@@ -21,7 +21,8 @@ window.Manasa = window.Manasa || {};
 
   function fillOne(root) {
     (root || document).querySelectorAll('select[data-codes]').forEach(function (sel) {
-      if (sel.options.length) return;
+      if (sel.options.length && !sel.dataset.fallback) return;
+      delete sel.dataset.fallback;
       var seen = {};
       sel.innerHTML = list.filter(function (c) { if (seen[c.phone_code]) return false; seen[c.phone_code] = 1; return true; })
         .map(function (c, i) { return '<option value="' + c.phone_code + '"' + (i === 0 ? ' selected' : '') + '>' + c.phone_code + ' ' + M.esc(c.name_ar) + '</option>'; }).join('');
@@ -38,13 +39,22 @@ window.Manasa = window.Manasa || {};
   /* fill the selects; if the server is down, say so under the country field and try again when it is touched */
   function fill(root) {
     var sels = (root || document).querySelectorAll('select[data-countries]');
+    var codes = (root || document).querySelectorAll('select[data-codes]');
     return load().then(function () { fillOne(root); sels.forEach(function (s) { M.Forms && M.Forms.clearError(s.closest('.field') || s); }); }, function (e) {
+      /* server down: a single +20 مصر so the page still works */
+      codes.forEach(function (s) {
+        if (!s.options.length) { s.innerHTML = '<option value="+20" selected>+20 مصر</option>'; s.dataset.fallback = '1'; }
+      });
+      function onTouch(s) {
+        var retry = function () { s.removeEventListener('focus', retry); s.removeEventListener('mousedown', retry); fill(root); };
+        s.addEventListener('focus', retry); s.addEventListener('mousedown', retry);
+      }
       sels.forEach(function (s) {
         var field = s.closest('.field') || s;
         M.Forms && M.Forms.setError(field, 'مش قادرين نحمّل قايمة الدول: ' + M.ui.msg(e) + ' اضغط هنا وجرّب تاني.');
-        var retry = function () { s.removeEventListener('focus', retry); s.removeEventListener('mousedown', retry); fill(root); };
-        s.addEventListener('focus', retry); s.addEventListener('mousedown', retry);
+        onTouch(s);
       });
+      if (!sels.length) codes.forEach(onTouch);   /* login: no country field, retry when the code is touched */
     });
   }
 
