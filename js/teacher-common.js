@@ -202,8 +202,13 @@ window.Manasa = window.Manasa || {};
   /* what a locked / approved / future halaqa shows: the report, read-only */
   var ST = { present: 'حاضر', absent: 'غايب', excused: 'بعذر' };
   function rangeText(r) { return r ? SURAHS[r.from.surah - 1] + ' ' + F.ar(r.from.ayah) + ' ← ' + SURAHS[r.to.surah - 1] + ' ' + F.ar(r.to.ayah) : ''; }
+  /* why a halaqa has no report button (read from the API's locked / approved flags) */
+  function whyNoReport(h) {
+    return h.locked ? 'الحلقة دي مقفولة.' : h.approved ? 'التقرير ده اتعتمد ومينفعش يتعدل.' : new Date(h.scheduled_at) > new Date() ? 'الحلقة لسه ماجاش معادها.' : 'الحلقة دي مينفعش يتكتب ليها تقرير دلوقتي.';
+  }
+  function whyShort(h) { return h.locked ? 'مقفولة' : h.approved ? 'معتمدة' : new Date(h.scheduled_at) > new Date() ? 'لسه ماجاش معادها' : 'مفيش تقرير'; }
   function readOnlyHTML(h) {
-    var why = h.approved ? 'التقرير ده اتعتمد ومينفعش يتعدل.' : new Date(h.scheduled_at) > new Date() ? 'الحلقة لسه ماجاش معادها.' : 'الحلقة دي مينفعش يتكتب ليها تقرير دلوقتي.';
+    var why = whyNoReport(h);
     var rows = (h.attendances || []).map(function (a) {
       var bits = [ST[a.status] || a.status];
       if (a.new) bits.push('جديد: ' + rangeText(a.new));
@@ -314,7 +319,7 @@ window.Manasa = window.Manasa || {};
   }
   function historyRow(h) {
     var st = statusBadge(h);
-    var rep = h.reported && !h.approved ? '<span class="badge badge--accent"><svg><use href="#i-clock"/></svg>بانتظار الاعتماد</span>' : h.approved ? '<span class="badge"><svg><use href="#i-check"/></svg>معتمد</span>' : '';
+    var rep = h.locked && !h.approved ? '<span class="badge"><svg><use href="#i-alert"/></svg>مقفولة</span>' : h.reported && !h.approved ? '<span class="badge badge--accent"><svg><use href="#i-clock"/></svg>بانتظار الاعتماد</span>' : h.approved ? '<span class="badge"><svg><use href="#i-check"/></svg>معتمد</span>' : '';
     var marks = h.status === 'held' ? '<div class="marks">' + (h.attendances || []).map(function (a) {
       var cls = a.status === 'absent' ? 'is-absent' : a.status === 'excused' ? 'is-excused' : '';
       return '<span class="mark ' + cls + '" title="' + esc(a.note || '') + '"><i>' + (a.status === 'present' ? '✓' : a.status === 'absent' ? '✕' : '!') + '</i>' + esc(first(a.student_name)) + '</span>';
@@ -324,5 +329,5 @@ window.Manasa = window.Manasa || {};
   }
 
   M.T = { state: S, load: load, halaqas: halaqas, shell: shell, council: council, isGroup: isGroup, requestsHTML: requestsHTML, bindRequests: bindRequests,
-          recordSheet: recordSheet, historyRow: historyRow, avatar: avatar, first: first, SURAHS: SURAHS };
+          recordSheet: recordSheet, historyRow: historyRow, avatar: avatar, first: first, SURAHS: SURAHS, whyShort: whyShort };
 })(window.Manasa);

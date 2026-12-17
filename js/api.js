@@ -7,7 +7,8 @@
    - else: no server → "السيرفر مش متاح" (no production URL is invented)
 
    Token: access token in localStorage (try/catch). A 401 calls
-   /auth/refresh once and retries; if that fails, sign out → login.html.
+   /auth/refresh once with the stored token (the API accepts an expired
+   one) and retries the call; if refresh fails, sign out → login.html.
    A 403 (suspended / pending) shows the API's message and signs out.
    ========================================================= */
 window.Manasa = window.Manasa || {};
@@ -15,7 +16,7 @@ window.Manasa = window.Manasa || {};
 (function (M) {
   'use strict';
 
-  var TOKEN = 'manasa:token', EXP = 'manasa:exp', ME = 'manasa:me', FLASH = 'manasa:flash';
+  var TOKEN = 'manasa:token', ME = 'manasa:me', FLASH = 'manasa:flash';
   var DOWN = 'السيرفر مش متاح دلوقتي. جرّب كمان شوية.';
 
   /* ---------- storage (never throws) ---------- */
@@ -38,10 +39,9 @@ window.Manasa = window.Manasa || {};
   }
 
   /* ---------- session ---------- */
-  function clear() { del(TOKEN); del(EXP); del(ME, true); del('manasa:look', true); }
-  function keep(r) {                       /* a token answer: save the token and when it ends */
+  function clear() { del(TOKEN); del('manasa:exp'); del(ME, true); del('manasa:look', true); }
+  function keep(r) {                       /* a token answer: save the token */
     set(TOKEN, r.access_token);
-    if (r.expires_in) set(EXP, String(Date.now() + r.expires_in * 1000));
     if (r.user) set(ME, JSON.stringify(r.user), true);
   }
   function flash(msg) { set(FLASH, msg, true); }
@@ -82,21 +82,21 @@ window.Manasa = window.Manasa || {};
     }, function () { throw ApiError(0, { message: DOWN }, { offline: true }); });
   }
 
-  /* the API refreshes only a token that is still valid, so renew it a little before it ends */
-  function fresh(o) {
-    var exp = +get(EXP) || 0;
-    if (o.auth === false || o.noRetry || !get(TOKEN) || !exp || exp - Date.now() > 120000) return Promise.resolve();
-    return refresh().then(function () {}, function () {});
-  }
-
+  /* On a 401: refresh once with the stored token, retry the call once. If the refresh fails → login.
+     A refresh that never reached the server (offline) keeps the session: the call just fails as offline. */
   function request(method, path, body, o) {
     o = o || {};
-    return fresh(o).then(function () { return send(method, path, body, o); }).catch(function (e) {
+    var used = get(TOKEN);
+    return send(method, path, body, o).catch(function (e) {
       if (o.auth === false) throw e;                         /* login: errors go to the form */
-      if (e.status === 401 && !o.noRetry && get(TOKEN)) {
-        return refresh().then(function () { return send(method, path, body, o); }, function () {
-          toLogin('خلصت الجلسة، سجّل دخولك تاني.');
-          throw e;
+      if (e.status === 401 && !o.noRetry && used) {
+        var now = get(TOKEN);
+        /* another call already renewed the token while this one was in flight: just retry with it */
+        var renewed = now && now !== used ? Promise.resolve() : refresh();
+        return renewed.then(function () { return send(method, path, body, o); }, function (re) {
+          if (re && (re.offline || re.status === 0)) throw re;
+          toLogin(re && re.status === 403 ? re.message : 'خلصت الجلسة، سجّل دخولك تاني.');
+          throw re;
         }).catch(function (e2) {
           if (e2 && e2.status === 401) toLogin('خلصت الجلسة، سجّل دخولك تاني.');
           throw e2;

@@ -34,7 +34,7 @@ window.Manasa.Pages = window.Manasa.Pages || {};
       var next = upcoming[0];
       var history = halaqas.filter(function (h) { return isPast(h) || h.status !== 'scheduled'; }).sort(function (a, b2) { return new Date(b2.scheduled_at) - new Date(a.scheduled_at); });
       /* the halaqa to record: the latest one that has passed and has no report */
-      var due = history.filter(function (h) { return h.status === 'scheduled' && !h.reported; })[0];
+      var due = history.filter(function (h) { return h.can_report && h.status === 'scheduled' && !h.reported; })[0];
 
       var sched = (c.weekly_slots || []).slice().sort(function (a, b2) { return a.day - b2.day || a.time.localeCompare(b2.time); })
         .map(function (s) { return DAYS[s.day] + ' ' + F.slotTime(s.time) + ' · ' + F.ar(s.duration) + ' دقيقة'; });

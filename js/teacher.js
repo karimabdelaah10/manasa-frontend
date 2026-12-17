@@ -42,9 +42,10 @@ window.Manasa.Pages = window.Manasa.Pages || {};
 
       function slot(t, i) {
         var at = new Date(t.h.scheduled_at), past = at < now, mins = Math.round((at - now) / 6e4), done = t.h.reported;
-        var right = past
+        var right = t.h.can_report
           ? (done ? '<span class="badge badge--ok"><svg><use href="#i-check"/></svg>اتسجّلت</span>'
                   : '<button type="button" class="btn btn--accent" data-record="' + t.h.id + '" style="min-height:42px;border-radius:14px;padding:0 16px;font-size:14px"><svg><use href="#i-edit"/></svg>سجّل الحلقة</button>')
+          : past ? (done ? '<span class="badge badge--ok"><svg><use href="#i-check"/></svg>اتسجّلت</span>' : '') + '<span class="badge badge--warn">' + T.whyShort(t.h) + '</span>'
           : '<span class="badge badge--accent"><svg><use href="#i-clock"/></svg>' + (mins < 60 ? 'بعد ' + F.ar(mins) + ' دقيقة' : 'بعد ' + F.ar(Math.round(mins / 60)) + ' ساعة') + '</span>';
         return '<div class="slot' + (i === nextIdx ? ' is-next' : '') + (past && done ? ' is-past' : '') + '" data-slot="' + t.h.id + '">' +
           '<time>' + F.time(at) + '<small>' + F.ar(t.h.duration_minutes) + ' دقيقة</small></time>' +

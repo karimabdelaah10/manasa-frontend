@@ -15,15 +15,16 @@ window.Manasa.Pages = window.Manasa.Pages || {};
   var DAYS = ['السبت', 'الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
   var SLOTS = [['m', 'صباحًا'], ['n', 'ظهرًا'], ['a', 'عصرًا'], ['e', 'مساءً'], ['l', 'ليلًا']];
 
-  /* The teacher profile shows these, but the API does not have them yet
-     (they come from the application, not from /auth/me). They stay as they
-     were in the design — listed in the report, not real data. */
-  var STATIC = {
-    joined: 'منذ سنتين', memorized: 30, ijaza: ['حفص عن عاصم', 'شعبة عن عاصم'], years: 9, teaches: ['الأطفال', 'الكبار'],
-    bio: 'حفظ القرآن صغيرًا في كُتّاب قريته، وقرأ بحفص وشعبة على الشيخ [اسم الشيخ]. يحب العمل مع الصغار ويبدأ بهم من جزء عمّ.',
-    supervisor: 'أ. خالد سالم', email: 'mahmoud@example.com', country: 'مصر',
-    avail: ['0e', '0l', '1e', '2e', '2l', '3e', '4e', '6m', '6e']
-  };
+  var TEACHES = { kids: 'الأطفال', adults: 'الكبار' };
+  var MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+
+  /* The API counts days like JS Date: Sunday = 0 … Saturday = 6. DAYS above starts with Saturday,
+     so row i of DAYS is the API's day (i + 6) % 7. The data itself is never reordered. */
+  function apiDay(i) { return (i + 6) % 7; }
+  function slotsOf(av, day) { var v = av && av[day]; return Array.isArray(v) ? v : []; }
+  function slotCount(av) { var n = 0; for (var d = 0; d < 7; d++) n += slotsOf(av, d).length; return n; }
+  function has(v) { return v !== null && v !== undefined && v !== ''; }
+  function years(F, n) { return n === 1 ? 'سنة خبرة' : n === 2 ? 'سنتان خبرة' : F.ar(n) + (n >= 3 && n <= 10 ? ' سنوات خبرة' : ' سنة خبرة'); }
 
   /* ---------------- teacher ---------------- */
   M.Pages.teacherProfile = function () {
@@ -34,16 +35,33 @@ window.Manasa.Pages = window.Manasa.Pages || {};
 
     return T.load().then(function () {
       T.shell('teacher-profile.html');
-      var me = S.me, E = S.earnings, X = STATIC, cur = M.currency(E && E.currency);
+      var me = S.me, E = S.earnings, t = me.teacher || {}, cur = M.currency(E && E.currency);
       var students = S.councils.reduce(function (n, c) { return n + c.students_count; }, 0);
       var paid = E ? E.recent_paid_settlements.slice(0, 3) : [];
       var maxH = Math.max.apply(null, paid.map(function (p) { return p.hours; }).concat([1]));
-      var MO = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+      var MO = MONTHS;
 
-      var avail = '<div class="avail avail-view"><table><thead><tr><th></th>' + SLOTS.map(function (s) { return '<th scope="col">' + s[1] + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      var av = has(t.availability) ? t.availability : null, total = av ? slotCount(av) : 0;
+      var joined = null;
+      if (has(me.joined_at)) { var jd = new Date(me.joined_at); if (!isNaN(jd)) joined = MO[jd.getMonth()] + ' ' + F.ar(jd.getFullYear()); }
+      var riw = Array.isArray(t.riwayat) && t.riwayat.length ? t.riwayat : null;
+      var teaches = Array.isArray(t.teaches) && t.teaches.length ? t.teaches.map(function (k) { return TEACHES[k] || k; }) : null;
+      var badges = [];
+      if (has(t.memorized_juz)) badges.push('حافظ ' + F.ar(t.memorized_juz) + ' جزءًا');
+      if (t.has_ijazah === true) badges.push('إجازة');
+      if (riw) badges.push('الرواية: ' + riw.join(' و'));
+      if (has(t.years_experience)) badges.push(years(F, +t.years_experience));
+      if (teaches) badges.push('يدرّس ' + teaches.join(' و'));
+      var admin = t.responsible_admin && has(t.responsible_admin.name) ? t.responsible_admin.name : null;
+      var kv = '<dt>رقم المعلّم</dt><dd>' + F.ar(me.id) + '</dd><dt>الهاتف</dt><dd dir="ltr" style="text-align:end">' + esc(me.phone) + '</dd>' +
+        (has(me.email) ? '<dt>الإيميل</dt><dd dir="ltr" style="text-align:end">' + esc(me.email) + '</dd>' : '') +
+        (me.country && has(me.country.name) ? '<dt>الدولة</dt><dd>' + esc(me.country.name) + '</dd>' : '') +
+        (joined ? '<dt>تاريخ الانضمام</dt><dd>' + joined + '</dd>' : '');
+
+      var avail = !total ? '' : '<div class="avail avail-view"><table><thead><tr><th></th>' + SLOTS.map(function (s) { return '<th scope="col">' + s[1] + '</th>'; }).join('') + '</tr></thead><tbody>' +
         DAYS.map(function (d, i) {
           return '<tr><th scope="row">' + d + '</th>' + SLOTS.map(function (s) {
-            var on = X.avail.indexOf(i + s[0]) !== -1;
+            var on = slotsOf(av, apiDay(i)).indexOf(s[0]) !== -1;
             return '<td><label><input type="checkbox" disabled' + (on ? ' checked' : '') + ' aria-label="' + d + ' ' + s[1] + (on ? ' متاح' : '') + '"><span></span></label></td>';
           }).join('') + '</tr>';
         }).join('') + '</tbody></table></div>';
@@ -51,21 +69,20 @@ window.Manasa.Pages = window.Manasa.Pages || {};
       root.innerHTML =
         '<section class="p-hero" data-in>' +
           '<span class="av av--xl" data-c="1">' + esc(me.name.charAt(0)) + '</span>' +
-          '<div class="who"><small style="color:var(--c-on-deep-muted)">' + (me.gender === 'female' ? 'معلّمة' : 'معلّم') + ' · ' + X.joined + '</small><h1>أ. ' + esc(me.name) + '</h1>' +
-            '<div class="meta"><span class="badge">حافظ ' + F.ar(X.memorized) + ' جزءًا</span><span class="badge">إجازة: ' + X.ijaza.join(' و') + '</span>' +
-            '<span class="badge">' + F.ar(X.years) + ' سنوات خبرة</span><span class="badge">يدرّس ' + X.teaches.join(' و') + '</span></div></div>' +
+          '<div class="who"><small style="color:var(--c-on-deep-muted)">' + (me.gender === 'female' ? 'معلّمة' : 'معلّم') + (joined ? ' · منذ ' + joined : '') + '</small><h1>أ. ' + esc(me.name) + '</h1>' +
+            (badges.length ? '<div class="meta">' + badges.map(function (b) { return '<span class="badge">' + esc(b) + '</span>'; }).join('') + '</div>' : '') + '</div>' +
         '</section>' +
         '<section class="stat-grid">' +
           '<div class="stat" data-in><span class="ic"><svg><use href="#i-people"/></svg></span><small>الطلاب</small><b data-count="' + students + '">٠</b><span class="foot">في ' + F.ar(S.councils.length) + ' مجالس</span></div>' +
           '<div class="stat" data-in><span class="ic"><svg><use href="#i-clock"/></svg></span><small>ساعات الحساب الحالي</small><b data-count="' + (E ? E.current_hours : 0) + '" data-dec="1">٠<em>ساعة</em></b><span class="foot">بالساعة المجدولة</span></div>' +
           '<div class="stat stat--deep" data-in><span class="ic"><svg><use href="#i-wallet"/></svg></span><small>رصيد الحساب الحالي</small><b data-count="' + Math.round(E ? E.current_balance : 0) + '" data-money="1">٠<em>' + cur + '</em></b><span class="foot">الدفع بيتم مع الإدارة خارج المنصة</span></div>' +
-          '<div class="stat" data-in><span class="ic"><svg><use href="#i-award"/></svg></span><small>المشرف</small><b style="font-size:1.25rem">' + X.supervisor + '</b><span class="foot">يراجع تقارير الحلقات</span></div>' +
+          (admin ? '<div class="stat" data-in><span class="ic"><svg><use href="#i-award"/></svg></span><small>المشرف</small><b style="font-size:1.25rem">' + esc(admin) + '</b><span class="foot">يراجع تقارير الحلقات</span></div>' : '') +
         '</section>' +
         '<div class="two-col">' +
           '<div class="col">' +
-            '<section class="panel" data-in><div class="section-label"><h2>نبذة</h2></div><p style="margin-top:10px;line-height:1.9">' + esc(X.bio) + '</p></section>' +
-            '<section class="panel" data-in><div class="section-label"><h2>المواعيد المتاحة</h2><small>' + F.ar(X.avail.length) + ' فترات أسبوعيًا</small></div><div style="margin-top:12px">' + avail + '</div>' +
-              '<p class="form-hint" style="margin-top:8px">لتغيير مواعيدك كلّم المشرف، عشان ماتتعارضش مع مجالسك الحالية.</p></section>' +
+            (has(t.bio) ? '<section class="panel" data-in><div class="section-label"><h2>نبذة</h2></div><p style="margin-top:10px;line-height:1.9">' + esc(t.bio) + '</p></section>' : '') +
+            (total ? '<section class="panel" data-in><div class="section-label"><h2>المواعيد المتاحة</h2><small>' + F.ar(total) + ' فترات أسبوعيًا</small></div><div style="margin-top:12px">' + avail + '</div>' +
+              '<p class="form-hint" style="margin-top:8px">لتغيير مواعيدك كلّم المشرف، عشان ماتتعارضش مع مجالسك الحالية.</p></section>' : '') +
           '</div>' +
           '<div class="col">' +
             '<section class="panel" data-in><div class="section-label"><h2>آخر الدفعات</h2><small>المدفوعة</small></div>' +
@@ -75,7 +92,7 @@ window.Manasa.Pages = window.Manasa.Pages || {};
                   '<div class="bar"><i data-grow style="width:' + (p.hours / maxH * 100) + '%"></i></div></div>';
               }).join('') : M.ui.empty('لسه مفيش دفعات مدفوعة.')) + '</div></section>' +
             '<section class="panel" data-in><div class="section-label"><h2>بيانات الحساب</h2></div>' +
-              '<dl class="kv" style="margin-top:14px"><dt>رقم المعلّم</dt><dd>' + F.ar(me.id) + '</dd><dt>الهاتف</dt><dd dir="ltr" style="text-align:end">' + esc(me.phone) + '</dd><dt>الإيميل</dt><dd dir="ltr" style="text-align:end">' + X.email + '</dd><dt>الدولة</dt><dd>' + X.country + '</dd></dl>' +
+              '<dl class="kv" style="margin-top:14px">' + kv + '</dl>' +
               '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button type="button" class="btn btn--soft" data-edit><svg><use href="#i-edit"/></svg>تعديل البيانات</button>' +
               '<button type="button" class="btn btn--ghost" data-logout><svg><use href="#i-logout"/></svg>تسجيل الخروج</button></div></section>' +
           '</div>' +
