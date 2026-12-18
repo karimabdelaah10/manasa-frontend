@@ -1,6 +1,6 @@
 /* =========================================================
    Council details (teacher): schedule + batch, then three tabs:
-   students & progress · halaqa history · postponement requests.
+   students & progress — halaqa history — postponement requests.
    "سجّل الحلقة" opens the report sheet (attendance, what was recited).
    Data: /teacher/councils, /teacher/councils/{id}/halaqas.
    ========================================================= */
@@ -37,7 +37,7 @@ window.Manasa.Pages = window.Manasa.Pages || {};
       var due = history.filter(function (h) { return h.can_report && h.status === 'scheduled' && !h.reported; })[0];
 
       var sched = (c.weekly_slots || []).slice().sort(function (a, b2) { return a.day - b2.day || a.time.localeCompare(b2.time); })
-        .map(function (s) { return DAYS[s.day] + ' ' + F.slotTime(s.time) + ' · ' + F.ar(s.duration) + ' دقيقة'; });
+        .map(function (s) { return DAYS[s.day] + ' ' + F.slotTime(s.time) + ' — ' + F.ar(s.duration) + ' دقيقة'; });
 
       /* per student: attendance rate and where he stopped, from the reported halaqas */
       function facts(sid) {

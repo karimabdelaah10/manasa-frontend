@@ -49,7 +49,7 @@ window.Manasa.Pages = window.Manasa.Pages || {};
           : '<span class="badge badge--accent"><svg><use href="#i-clock"/></svg>' + (mins < 60 ? 'بعد ' + F.ar(mins) + ' دقيقة' : 'بعد ' + F.ar(Math.round(mins / 60)) + ' ساعة') + '</span>';
         return '<div class="slot' + (i === nextIdx ? ' is-next' : '') + (past && done ? ' is-past' : '') + '" data-slot="' + t.h.id + '">' +
           '<time>' + F.time(at) + '<small>' + F.ar(t.h.duration_minutes) + ' دقيقة</small></time>' +
-          '<a class="who" href="council.html?id=' + t.c.id + '"><b>' + esc(t.c.name) + '</b><small>' + (T.isGroup(t.c) ? F.ar(t.c.students_count) + ' طلاب · مجلس جماعي' : esc((t.c.students[0] || {}).name || '') + ' · فردية') + '</small></a>' +
+          '<a class="who" href="council.html?id=' + t.c.id + '"><b>' + esc(t.c.name) + '</b><small>' + (T.isGroup(t.c) ? F.ar(t.c.students_count) + ' طلاب — مجلس جماعي' : esc((t.c.students[0] || {}).name || '') + ' — فردية') + '</small></a>' +
           right + '</div>';
       }
 
@@ -84,7 +84,7 @@ window.Manasa.Pages = window.Manasa.Pages || {};
         '<section class="stat-grid" aria-label="الحساب الحالي">' +
           '<div class="stat" data-in><span class="ic"><svg><use href="#i-clock"/></svg></span><small>ساعات الحساب الحالي</small><b data-count="' + (E ? E.current_hours : 0) + '" data-dec="1">٠<em>ساعة</em></b><span class="foot">' + (E ? 'بالساعة المجدولة' : 'مش قادرين نحمّل الحساب') + '</span></div>' +
           '<div class="stat stat--deep" data-in><span class="ic"><svg><use href="#i-wallet"/></svg></span><small>رصيد الحساب الحالي</small><b data-count="' + Math.round(E ? E.current_balance : 0) + '" data-money="1">٠<em>' + cur + '</em></b>' +
-            '<span class="foot">' + (due ? 'مستحق للدفع ' + F.money(due) + ' ' + cur : 'مفيش مستحقات معلّقة') + (lastPaid ? ' · آخر دفعة ' + F.money(lastPaid.amount) + ' ' + cur : '') + '</span></div>' +
+            '<span class="foot">' + (due ? 'مستحق للدفع ' + F.money(due) + ' ' + cur : 'مفيش مستحقات معلّقة') + (lastPaid ? ' — آخر دفعة ' + F.money(lastPaid.amount) + ' ' + cur : '') + '</span></div>' +
           '<div class="stat" data-in><span class="ic"><svg><use href="#i-calendar"/></svg></span><small>حلقات اليوم</small><b data-count="' + todays.length + '">٠</b><span class="foot">' + (nextIdx > -1 ? 'القادمة ' + F.time(todays[nextIdx].h.scheduled_at) : 'خلصت حلقات اليوم') + '</span></div>' +
           '<div class="stat" data-in><span class="ic"><svg><use href="#i-file"/></svg></span><small>تقارير بانتظار الاعتماد</small><b data-count="' + pending + '">٠</b><span class="foot">بتتعتمد تلقائيًا بعد ٤٨ ساعة</span></div>' +
         '</section>' +
@@ -97,7 +97,7 @@ window.Manasa.Pages = window.Manasa.Pages || {};
         '</div>' +
 
         '<section id="councils" aria-labelledby="cc-h" style="display:flex;flex-direction:column;gap:16px;scroll-margin-top:90px">' +
-          '<div class="section-label"><h2 id="cc-h">مجالسي</h2><small>' + F.ar(S.councils.length) + ' مجالس · ' + F.ar(students) + ' طالبًا</small></div>' +
+          '<div class="section-label"><h2 id="cc-h">مجالسي</h2><small>' + F.ar(S.councils.length) + ' مجالس — ' + F.ar(students) + ' طالبًا</small></div>' +
           (S.councils.length ? '<div class="council-grid" data-in-scroll>' + S.councils.map(councilCard).join('') + '</div>' : M.ui.empty('لسه مفيش مجالس متسجّلة عليك.')) +
         '</section>';
 

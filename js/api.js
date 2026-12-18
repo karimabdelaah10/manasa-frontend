@@ -171,7 +171,7 @@ window.Manasa = window.Manasa || {};
     return diff === 0 ? 'اليوم' : diff === 1 ? 'غدًا' : diff === -1 ? 'أمس' : WD[d.getDay()];
   }
   function date(x) { var d = D(x); return dayName(d) + ' ' + ar(d.getDate()) + ' ' + MO[d.getMonth()]; }
-  function when(x) { return dayName(x) + ' · ' + time(x); }
+  function when(x) { return dayName(x) + ' — ' + time(x); }
   function money(n) { return ar(Math.round(n).toLocaleString('en-US')).replace(/,/g, '٬'); }
   function num(n, dec) { var s = dec ? Number(n).toFixed(dec) : String(Math.round(n)); return ar(s).replace('.', '٫'); }
   function since(x) {

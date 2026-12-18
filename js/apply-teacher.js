@@ -179,7 +179,7 @@ window.Manasa.Pages = window.Manasa.Pages || {};
         block('البيانات الشخصية', 0, [['الاسم', d.t_name], ['النوع', d.t_gender === 'f' ? 'معلّمة' : 'معلّم'], ['الهاتف', (d.t_code || '') + ' ' + (d.t_phone || '')], ['واتساب', d.t_wa_same ? 'الرقم نفسه' : d.t_wa], ['الدولة', countryName], ['الإيميل', d.t_email]]) +
         block('المؤهلات', 1, [['الحفظ', ar(d.t_mem) + ' جزء'], ['الإجازة', d.t_ijaza === 'yes' ? [].concat(d.t_riwaya || []).join('، ') : 'لا توجد'], ['صورة الإجازة', d.t_ijaza === 'yes' ? (d.t_ijaza_file || '—') : '—'], ['الخبرة', ar(d.t_years) + ' سنوات'], ['يدرّس', teaches], ['نبذة', d.t_bio || '—']]) +
         block('التلاوة', 2, [['الملف', recLbl]]) +
-        block('المواعيد', 3, [['الساعات', ar(d.t_hours) + ' ساعة أسبوعيًا'], ['الفترات', byDay.join(' · ') || '—']]);
+        block('المواعيد', 3, [['الساعات', ar(d.t_hours) + ' ساعة أسبوعيًا'], ['الفترات', byDay.join(' — ') || '—']]);
     }
     review.addEventListener('click', function (e) { var b = e.target.closest('[data-goto]'); if (b) api.go(api.steps[+b.dataset.goto]); });
 

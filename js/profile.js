@@ -69,7 +69,7 @@ window.Manasa.Pages = window.Manasa.Pages || {};
       root.innerHTML =
         '<section class="p-hero" data-in>' +
           '<span class="av av--xl" data-c="1">' + esc(me.name.charAt(0)) + '</span>' +
-          '<div class="who"><small style="color:var(--c-on-deep-muted)">' + (me.gender === 'female' ? 'معلّمة' : 'معلّم') + (joined ? ' · منذ ' + joined : '') + '</small><h1>أ. ' + esc(me.name) + '</h1>' +
+          '<div class="who"><small style="color:var(--c-on-deep-muted)">' + (me.gender === 'female' ? 'معلّمة' : 'معلّم') + (joined ? ' — منذ ' + joined : '') + '</small><h1>أ. ' + esc(me.name) + '</h1>' +
             (badges.length ? '<div class="meta">' + badges.map(function (b) { return '<span class="badge">' + esc(b) + '</span>'; }).join('') + '</div>' : '') + '</div>' +
         '</section>' +
         '<section class="stat-grid">' +
@@ -88,7 +88,7 @@ window.Manasa.Pages = window.Manasa.Pages || {};
             '<section class="panel" data-in><div class="section-label"><h2>آخر الدفعات</h2><small>المدفوعة</small></div>' +
               '<div style="display:flex;flex-direction:column;gap:14px;margin-top:14px">' + (paid.length ? paid.map(function (p) {
                 var d = new Date(p.paid_at);
-                return '<div style="display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between;font-size:14px"><span>' + MO[d.getMonth()] + ' ' + F.ar(d.getFullYear()) + '</span><b>' + F.num(p.hours, 1) + ' ساعة · ' + F.money(p.amount) + ' ' + M.currency(p.currency) + '</b></div>' +
+                return '<div style="display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between;font-size:14px"><span>' + MO[d.getMonth()] + ' ' + F.ar(d.getFullYear()) + '</span><b>' + F.num(p.hours, 1) + ' ساعة — ' + F.money(p.amount) + ' ' + M.currency(p.currency) + '</b></div>' +
                   '<div class="bar"><i data-grow style="width:' + (p.hours / maxH * 100) + '%"></i></div></div>';
               }).join('') : M.ui.empty('لسه مفيش دفعات مدفوعة.')) + '</div></section>' +
             '<section class="panel" data-in><div class="section-label"><h2>بيانات الحساب</h2></div>' +
@@ -116,7 +116,7 @@ window.Manasa.Pages = window.Manasa.Pages || {};
       M.App.shell({
         role: 'student',
         name: guardian ? me.name : (s ? s.name : me.name), initial: String(guardian ? me.name : (s ? s.name : me.name)).charAt(0), color: 2,
-        sub: guardian ? 'وليّ أمر' + (kids && kids.length ? ' · ' + F.ar(kids.length) + ' أبناء' : '') : 'طالب' + (me.student_number ? ' · رقم ' + F.ar(me.student_number) : ''),
+        sub: guardian ? 'وليّ أمر' + (kids && kids.length ? ' — ' + F.ar(kids.length) + ' أبناء' : '') : 'طالب' + (me.student_number ? ' — رقم ' + F.ar(me.student_number) : ''),
         current: 'student.html' + q, bell: '#alerts',
         nav: [['student.html' + q, 'i-user', 'صفحتي'], ['student.html' + q + '#next', 'i-calendar', 'الحلقة القادمة'], ['student.html' + q + '#notes', 'i-quote', 'ملاحظات المعلّم'], ['#alerts', 'i-bell', 'التنبيهات', A.unread], ['index.html', 'i-home', 'الموقع']],
         tabs: [['student.html' + q, 'i-user', 'صفحتي'], ['#next', 'i-calendar', 'القادمة'], ['#notes', 'i-quote', 'الملاحظات'], ['index.html', 'i-home', 'الموقع']]
@@ -176,7 +176,7 @@ window.Manasa.Pages = window.Manasa.Pages || {};
         if (h.status === 'not_held') {
           return h.not_held_reason === 'student'
             ? { at: h.scheduled_at, kind: 'warn', tag: 'الحلقة ماتعملتش', text: 'بتتحسب من الدفعة.' }
-            : { at: h.scheduled_at, kind: 'bad', tag: (h.not_held_reason === 'academy' ? 'مشكلة من الأكاديمية' : 'غاب المعلّم') + ' · بتتعوّض', text: 'ماتحسبتش من الدفعة، وهتتحدد حلقة بديلة.' };
+            : { at: h.scheduled_at, kind: 'bad', tag: (h.not_held_reason === 'academy' ? 'مشكلة من الأكاديمية' : 'غاب المعلّم') + ' — بتتعوّض', text: 'ماتحسبتش من الدفعة، وهتتحدد حلقة بديلة.' };
         }
         if (!a) return null;
         if (a.status === 'present') return { at: h.scheduled_at, kind: 'ok', tag: 'حاضر', text: a.note || '' };
@@ -194,7 +194,7 @@ window.Manasa.Pages = window.Manasa.Pages || {};
       function reqHTML() {
         return requests.length ? '<div class="notes" style="margin-top:14px">' + requests.slice(0, 6).map(function (x) {
           var st = STR[x.status] || [x.status, ''];
-          return '<div class="note"><small>حلقة ' + F.when(x.halaqa_at) + ' · <span class="badge ' + st[1] + '" style="height:22px">' + st[0] + '</span></small>' + esc(x.reason) + '</div>';
+          return '<div class="note"><small>حلقة ' + F.when(x.halaqa_at) + ' — <span class="badge ' + st[1] + '" style="height:22px">' + st[0] + '</span></small>' + esc(x.reason) + '</div>';
         }).join('') + '</div>' : '<p class="form-hint" style="margin-top:12px">لسه ماطلبتش تأجيل.</p>';
       }
 
@@ -208,7 +208,7 @@ window.Manasa.Pages = window.Manasa.Pages || {};
         '</section>' +
 
         '<section class="panel next-card" id="next" data-in style="scroll-margin-top:90px">' +
-          (next ? '<div class="big"><small>الحلقة القادمة · ' + (council && council.type === 'group' ? 'مجلس جماعي' : 'حلقة فردية') + '</small><b>' + F.when(next.scheduled_at) + '</b><small>' + F.ar(next.duration_minutes) + ' دقيقة مع أ. ' + esc(teacher) + '</small></div>' +
+          (next ? '<div class="big"><small>الحلقة القادمة — ' + (council && council.type === 'group' ? 'مجلس جماعي' : 'حلقة فردية') + '</small><b>' + F.when(next.scheduled_at) + '</b><small>' + F.ar(next.duration_minutes) + ' دقيقة مع أ. ' + esc(teacher) + '</small></div>' +
             '<div class="countdown" aria-label="الوقت المتبقي" data-countdown></div>' +
             '<button type="button" class="btn btn--soft" data-postpone>' + (pendingFor ? '<svg><use href="#i-clock"/></svg>بانتظار ردّ المعلّم' : '<svg><use href="#i-calendar"/></svg>طلب تأجيل') + '</button>'
           : '<div class="big"><small>الحلقة القادمة</small><b>مفيش حلقة جاية متحدّدة</b><small>هتظهر هنا أول ما الإدارة تحدد الموعد.</small></div>') +
@@ -218,11 +218,11 @@ window.Manasa.Pages = window.Manasa.Pages || {};
           '<div class="col">' +
             '<section class="panel" data-in><div class="section-label"><h2>الحلقات الجاية</h2><small>' + F.ar(upcoming.length) + '</small></div>' +
               (upcoming.length ? '<div class="notes" style="margin-top:14px">' + upcoming.slice(0, 6).map(function (h) {
-                return '<div class="note"><small>' + F.date(h.scheduled_at) + ' · ' + F.time(h.scheduled_at) + '</small>' + esc(h.council_name) + ' · ' + F.ar(h.duration_minutes) + ' دقيقة</div>';
+                return '<div class="note"><small>' + F.date(h.scheduled_at) + ' — ' + F.time(h.scheduled_at) + '</small>' + esc(h.council_name) + ' — ' + F.ar(h.duration_minutes) + ' دقيقة</div>';
               }).join('') + '</div>' : '<p class="form-hint" style="margin-top:12px">مفيش حلقات جاية.</p>') + '</section>' +
             '<section class="panel" id="notes" data-in style="scroll-margin-top:90px"><div class="section-label"><h2>ملاحظات المعلّم</h2><small>بعد كل حلقة</small></div>' +
               (notes.length ? '<div class="notes" style="margin-top:14px" data-in-scroll>' + notes.slice(0, 6).map(function (n) {
-                return '<div class="note"><small>' + F.date(n.at) + ' · <span class="badge badge--' + n.kind + '" style="height:22px">' + n.tag + '</span></small>' + esc(n.text) + '</div>';
+                return '<div class="note"><small>' + F.date(n.at) + ' — <span class="badge badge--' + n.kind + '" style="height:22px">' + n.tag + '</span></small>' + esc(n.text) + '</div>';
               }).join('') + '</div>' : '<p class="form-hint" style="margin-top:12px">لسه مفيش تقارير.</p>') + '</section>' +
           '</div>' +
           '<div class="col">' +
@@ -254,7 +254,7 @@ window.Manasa.Pages = window.Manasa.Pages || {};
       if (pbtn) pbtn.addEventListener('click', function () {
         if (pendingFor) { M.toast('طلبك اتبعت، مستني ردّ المعلّم.', 'i-clock'); return; }
         var sh = M.sheet({
-          title: 'طلب تأجيل', sub: esc(council.name) + ' · ' + F.when(next.scheduled_at),
+          title: 'طلب تأجيل', sub: esc(council.name) + ' — ' + F.when(next.scheduled_at),
           body: '<div class="form-stack"><div class="field"><label for="pp-reason">العذر</label><div class="control control--area"><textarea id="pp-reason" rows="3" required minlength="3" maxlength="1000" data-msg="اكتب العذر" data-msg-short="وضّح العذر أكتر" placeholder="مثلًا: سفر، مرض، امتحان…"></textarea></div></div>' +
             '<p class="notice notice--error" data-err hidden><svg><use href="#i-alert"/></svg><span></span></p>' +
             '<p class="notice"><svg><use href="#i-info"/></svg><span>' + (council.type === 'group'

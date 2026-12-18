@@ -53,7 +53,7 @@ window.Manasa = window.Manasa || {};
     var me = S.me || Api.me() || { name: '' }, n = S.requests.length;
     M.App.shell({
       role: 'teacher', name: 'أ. ' + me.name, initial: String(me.name || '؟').charAt(0), color: 1,
-      sub: 'معلّم' + (S.me ? ' · ' + F.ar(S.councils.length) + ' مجالس' : ''),
+      sub: 'معلّم' + (S.me ? ' — ' + F.ar(S.councils.length) + ' مجالس' : ''),
       current: current, bell: '#alerts',
       nav: [['teacher.html', 'i-grid', 'لوحتي'], ['teacher.html#councils', 'i-people', 'مجالسي'], ['teacher.html#requests', 'i-calendar', 'طلبات التأجيل', n],
             ['#alerts', 'i-bell', 'التنبيهات', M.Alerts.unread], ['teacher-profile.html', 'i-user', 'صفحتي'], ['index.html', 'i-home', 'الموقع']],
@@ -66,7 +66,7 @@ window.Manasa = window.Manasa || {};
   function requestCard(r, i) {
     var c = council(r.council_id), group = r.council_type === 'group';
     return '<article class="req" data-req="' + r.id + '">' +
-      '<div class="req-head">' + avatar(r.student.name, i) + '<div><b>' + esc(r.student.name) + '</b><small>' + esc(c ? c.name : '') + ' · ' + (group ? 'مجلس جماعي' : 'حلقة فردية') + ' · ' + sinceReq(r) + '</small></div></div>' +
+      '<div class="req-head">' + avatar(r.student.name, i) + '<div><b>' + esc(r.student.name) + '</b><small>' + esc(c ? c.name : '') + ' — ' + (group ? 'مجلس جماعي' : 'حلقة فردية') + ' — ' + sinceReq(r) + '</small></div></div>' +
       '<div class="cc-next"><svg><use href="#i-calendar"/></svg><span>تأجيل حلقة <b>' + F.when(r.halaqa_at) + '</b></span></div>' +
       '<p>«' + esc(r.reason) + '»</p>' +
       '<div class="req-actions">' +
@@ -129,7 +129,7 @@ window.Manasa = window.Manasa || {};
       var iso = function (d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
       var sug = new Date(at.getTime() + 2 * 864e5);
       var sh = M.sheet({
-        title: 'موعد بديل', sub: esc(r.student.name) + ' · بدل ' + F.when(at),
+        title: 'موعد بديل', sub: esc(r.student.name) + ' — بدل ' + F.when(at),
         body: '<div class="form-stack">' +
           '<div class="form-row"><div class="field"><label for="mk-day">اليوم</label><div class="control"><svg><use href="#i-calendar"/></svg><input id="mk-day" type="date" required min="' + iso(new Date()) + '" value="' + iso(sug) + '" data-msg="اختار اليوم"></div></div>' +
           '<div class="field"><label for="mk-time">الساعة</label><div class="control"><svg><use href="#i-clock"/></svg><input id="mk-time" type="time" required value="' + String(at.getHours()).padStart(2, '0') + ':' + String(at.getMinutes()).padStart(2, '0') + '" data-msg="اختار الساعة"></div></div></div>' +
@@ -215,7 +215,7 @@ window.Manasa = window.Manasa || {};
       if (a.review) bits.push('مراجعة: ' + rangeText(a.review));
       if (a.rating) bits.push('التقييم: ' + (RATINGS.filter(function (x) { return x[0] === a.rating; })[0] || [0, a.rating])[1]);
       if (a.note) bits.push('«' + a.note + '»');
-      return '<div class="note"><small>' + esc(a.student_name || '') + '</small>' + bits.map(esc).join(' · ') + '</div>';
+      return '<div class="note"><small>' + esc(a.student_name || '') + '</small>' + bits.map(esc).join(' — ') + '</div>';
     }).join('');
     var head = h.status === 'not_held' ? '<p class="notice"><svg><use href="#i-info"/></svg><span>الحلقة ماتعملتش — السبب: ' + esc((REASONS.filter(function (x) { return x[0] === h.not_held_reason; })[0] || [0, ''])[1]) + '.</span></p>' : '';
     return '<div class="form-stack"><p class="notice"><svg><use href="#i-info"/></svg><span>' + why + '</span></p>' + head + (rows ? '<div class="notes">' + rows + '</div>' : '') + '</div>';
@@ -232,7 +232,7 @@ window.Manasa = window.Manasa || {};
     function draw(h) {
       var c = council(h.council_id), group = isGroup(c);
       sh.querySelector('.sheet-head small') || sh.querySelector('.sheet-head h2').insertAdjacentHTML('beforeend', '<small></small>');
-      sh.querySelector('.sheet-head small').textContent = h.council_name + ' · ' + F.when(h.scheduled_at);
+      sh.querySelector('.sheet-head small').textContent = h.council_name + ' — ' + F.when(h.scheduled_at);
       if (!h.can_report) { body.innerHTML = readOnlyHTML(h); save.hidden = true; return; }
       var held = h.status === 'not_held' ? 'no' : 'yes';
       body.innerHTML = '<div class="form-stack">' +
@@ -312,7 +312,7 @@ window.Manasa = window.Manasa || {};
   function statusBadge(h) {
     var past = new Date(h.scheduled_at) <= new Date();
     if (h.status === 'held') return ['اتعملت', 'badge--ok'];
-    if (h.status === 'not_held') return [h.not_held_reason === 'student' ? 'الطالب غاب' : h.not_held_reason === 'academy' ? 'مشكلة من الأكاديمية · بتتعوّض' : 'غبت · بتتعوّض', h.not_held_reason === 'student' ? 'badge--warn' : 'badge--bad'];
+    if (h.status === 'not_held') return [h.not_held_reason === 'student' ? 'الطالب غاب' : h.not_held_reason === 'academy' ? 'مشكلة من الأكاديمية — بتتعوّض' : 'غبت — بتتعوّض', h.not_held_reason === 'student' ? 'badge--warn' : 'badge--bad'];
     if (h.status === 'postponed') return ['اتأجلت', 'badge--warn'];
     if (h.status === 'cancelled') return ['ملغية', 'badge--bad'];
     return past ? ['مستنية التقرير', 'badge--warn'] : ['مجدولة', 'badge--accent'];
@@ -324,7 +324,7 @@ window.Manasa = window.Manasa || {};
       var cls = a.status === 'absent' ? 'is-absent' : a.status === 'excused' ? 'is-excused' : '';
       return '<span class="mark ' + cls + '" title="' + esc(a.note || '') + '"><i>' + (a.status === 'present' ? '✓' : a.status === 'absent' ? '✕' : '!') + '</i>' + esc(first(a.student_name)) + '</span>';
     }).join('') + '</div>' : '';
-    return '<div class="hist-row" data-halaqa="' + h.id + '"><div><b>' + F.date(h.scheduled_at) + '</b><small>' + F.time(h.scheduled_at) + ' · ' + F.ar(h.duration_minutes) + ' دقيقة</small></div>' +
+    return '<div class="hist-row" data-halaqa="' + h.id + '"><div><b>' + F.date(h.scheduled_at) + '</b><small>' + F.time(h.scheduled_at) + ' — ' + F.ar(h.duration_minutes) + ' دقيقة</small></div>' +
       '<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><span class="badge ' + st[1] + '">' + st[0] + '</span>' + rep + '</div>' + marks + '</div>';
   }
 

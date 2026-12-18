@@ -97,7 +97,7 @@ window.Manasa = window.Manasa || {};
         var f = input.files && input.files[0];
         if (!f) { ic.innerHTML = empty.ic; title.textContent = empty.title; sub.textContent = empty.sub; return; }
         title.textContent = f.name;
-        sub.textContent = (f.size / 1024 / 1024).toFixed(1).replace(/\d/g, function (x) { return AR[x]; }) + ' ميجا · اضغط للتغيير';
+        sub.textContent = (f.size / 1024 / 1024).toFixed(1).replace(/\d/g, function (x) { return AR[x]; }) + ' ميجا — اضغط للتغيير';
         if (/^image\//.test(f.type)) {
           var img = new Image(); img.alt = ''; img.src = URL.createObjectURL(f);
           ic.innerHTML = ''; ic.appendChild(img);
