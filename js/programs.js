@@ -5,7 +5,7 @@
    - kids journey: when it comes into view the surahs pop in one after
      another and the path draws itself up to the current surah
    ========================================================= */
-window.Manasa = window.Manasa || {};
+window.Ratel = window.Ratel || {};
 
 (function (M) {
   'use strict';
@@ -158,4 +158,4 @@ window.Manasa = window.Manasa || {};
   }
 
   M.Programs = { init: init };
-})(window.Manasa);
+})(window.Ratel);

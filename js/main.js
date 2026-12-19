@@ -2,7 +2,7 @@
    Entry point: smooth scrolling, touch feedback, then each
    section's module in order.
    ========================================================= */
-window.Manasa = window.Manasa || {};
+window.Ratel = window.Ratel || {};
 
 (function (M) {
   'use strict';
@@ -75,4 +75,4 @@ window.Manasa = window.Manasa || {};
     initAnchors();
     initRipples();
   });
-})(window.Manasa);
+})(window.Ratel);

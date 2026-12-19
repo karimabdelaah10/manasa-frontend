@@ -13,7 +13,7 @@
    - steps with data-when are skipped when they don't apply
    - answers are kept as a draft in this browser and offered back
    ========================================================= */
-window.Manasa = window.Manasa || {};
+window.Ratel = window.Ratel || {};
 
 (function (M) {
   'use strict';
@@ -27,7 +27,7 @@ window.Manasa = window.Manasa || {};
     var prevBtn = form.querySelector('[data-prev]'), nextBtn = form.querySelector('[data-next]'), submitBtn = form.querySelector('[data-submit]');
     var rail = document.querySelector('[data-wiz-rail]');
     var bar = document.querySelector('[data-wiz-bar]'), count = document.querySelector('[data-wiz-count]'), title = document.querySelector('[data-wiz-title]');
-    var key = 'manasa:draft:' + (form.dataset.key || 'form');
+    var key = 'ratel:draft:' + (form.dataset.key || 'form');
     var index = 0, busy = false;
 
     /* ---------- data ---------- */
@@ -279,4 +279,4 @@ window.Manasa = window.Manasa || {};
   }
 
   M.Wizard = { create: create, showErrors: showErrors };
-})(window.Manasa);
+})(window.Ratel);

@@ -1,7 +1,7 @@
 /* =========================================================
    كيف نعمل — متابعة الأسرة — الأسئلة الشائعة — tab-bar spy
    ========================================================= */
-window.Manasa = window.Manasa || {};
+window.Ratel = window.Ratel || {};
 
 (function (M) {
   'use strict';
@@ -130,4 +130,4 @@ window.Manasa = window.Manasa || {};
   function init() { initHow(); initFamily(); initFaq(); initTabSpy(); }
 
   M.Sections = { init: init };
-})(window.Manasa);
+})(window.Ratel);

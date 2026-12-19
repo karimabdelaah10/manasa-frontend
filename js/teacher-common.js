@@ -8,7 +8,7 @@
    - "record a halaqa" sheet: held / not held (+ reason), attendance,
      rating, what was recited and a note for every student
    ========================================================= */
-window.Manasa = window.Manasa || {};
+window.Ratel = window.Ratel || {};
 
 (function (M) {
   'use strict';
@@ -330,4 +330,4 @@ window.Manasa = window.Manasa || {};
 
   M.T = { state: S, load: load, halaqas: halaqas, shell: shell, council: council, isGroup: isGroup, requestsHTML: requestsHTML, bindRequests: bindRequests,
           recordSheet: recordSheet, historyRow: historyRow, avatar: avatar, first: first, SURAHS: SURAHS, whyShort: whyShort };
-})(window.Manasa);
+})(window.Ratel);

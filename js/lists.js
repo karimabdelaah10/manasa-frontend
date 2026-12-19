@@ -4,7 +4,7 @@
    <select data-codes> (value = phone code). The API checks that the
    phone code belongs to the chosen country, so the two stay linked.
    ========================================================= */
-window.Manasa = window.Manasa || {};
+window.Ratel = window.Ratel || {};
 
 (function (M) {
   'use strict';
@@ -74,4 +74,4 @@ window.Manasa = window.Manasa || {};
 
   M.Lists = { fill: fill, link: link, load: load, all: function () { return list; } };
   document.addEventListener('DOMContentLoaded', function () { fill(document); });
-})(window.Manasa);
+})(window.Ratel);

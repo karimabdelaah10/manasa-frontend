@@ -2,13 +2,13 @@
    Slogan band: as you scroll in, the ornaments draw themselves
    (same pen idea as «النقش المتحرك») and the words rise one by one.
    ========================================================= */
-window.Manasa = window.Manasa || {};
+window.Ratel = window.Ratel || {};
 
 (function (M) {
   'use strict';
 
   /* the word that carries the accent color in each slogan */
-  var KEY_WORDS = ['ورتّل', 'أُنس'];
+  var KEY_WORDS = ['ورتّل'];
 
   function splitWords(el) {
     var words = el.textContent.trim().split(/\s+/);
@@ -62,4 +62,4 @@ window.Manasa = window.Manasa || {};
   }
 
   M.Slogan = { init: init };
-})(window.Manasa);
+})(window.Ratel);

@@ -4,8 +4,8 @@
    "سجّل الحلقة" opens the report sheet (attendance, what was recited).
    Data: /teacher/councils, /teacher/councils/{id}/halaqas.
    ========================================================= */
-window.Manasa = window.Manasa || {};
-window.Manasa.Pages = window.Manasa.Pages || {};
+window.Ratel = window.Ratel || {};
+window.Ratel.Pages = window.Ratel.Pages || {};
 
 (function (M) {
   'use strict';
@@ -145,4 +145,4 @@ window.Manasa.Pages = window.Manasa.Pages || {};
       });
     }
   };
-})(window.Manasa);
+})(window.Ratel);

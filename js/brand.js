@@ -1,15 +1,15 @@
 /* =========================================================
-   Brand state: name (رتّل / أُنس) + palette.
+   Brand state: palette (the name is always رتّل).
    - Saved in localStorage so it survives reloads.
    - Controls are rendered into every [data-brand-controls]
      (the switcher sheet and the mobile menu) and kept in sync.
    ========================================================= */
-window.Manasa = window.Manasa || {};
+window.Ratel = window.Ratel || {};
 
 (function (M) {
   'use strict';
 
-  var STORE_KEY = 'manasa:brand';
+  var STORE_KEY = 'ratel:brand';
   var root = document.documentElement;
 
   var PALETTES = {
@@ -20,8 +20,7 @@ window.Manasa = window.Manasa || {};
     emerald: { name: 'ذهبي وزمردي',  deep: '#0E5A47', accent: '#C9A24A', note: '' }
   };
   var BRANDS = {
-    rattil: { name: 'رتّل', title: 'رتّل — أكاديمية تحفيظ القرآن الكريم' },
-    uns:    { name: 'أُنس', title: 'أُنس — أكاديمية تحفيظ القرآن الكريم' }
+    rattil: { name: 'رتّل', title: 'رتّل — أكاديمية تحفيظ القرآن الكريم' }
   };
 
   function read() {
@@ -68,7 +67,7 @@ window.Manasa = window.Manasa || {};
     swapLogos(id);
     syncControls();
     save();
-    document.dispatchEvent(new CustomEvent('manasa:palette', { detail: id }));
+    document.dispatchEvent(new CustomEvent('ratel:palette', { detail: id }));
   }
 
   function setBrand(id) {
@@ -78,22 +77,11 @@ window.Manasa = window.Manasa || {};
     document.title = pageTitle ? pageTitle + ' — ' + BRANDS[id].name : BRANDS[id].title;
     syncControls();
     save();
-    document.dispatchEvent(new CustomEvent('manasa:brand', { detail: id }));
+    document.dispatchEvent(new CustomEvent('ratel:brand', { detail: id }));
   }
 
   function controlsMarkup() {
-    var names =
-      '<div class="switcher-group">' +
-        '<span class="switcher-label">الاسم</span>' +
-        '<div class="seg" role="group" aria-label="الاسم">' +
-          '<button type="button" data-set-brand="rattil" aria-pressed="false">' +
-            '<span class="wordmark wordmark--rattil"><span class="wm-accent">رتّل</span><span class="wm-plain" aria-hidden="true">رتل</span></span>' +
-          '</button>' +
-          '<button type="button" data-set-brand="uns" aria-pressed="false" aria-label="أُنس">' +
-            '<span class="wordmark wordmark--uns"><svg viewBox="0 0 247 201.4"><use href="#uns-wordmark"/></svg></span>' +
-          '</button>' +
-        '</div>' +
-      '</div>';
+    var names = '';
 
     var pals = Object.keys(PALETTES).map(function (id) {
       var p = PALETTES[id];
@@ -181,4 +169,4 @@ window.Manasa = window.Manasa || {};
   }
 
   M.Brand = { init: init, setPalette: setPalette, setBrand: setBrand, PALETTES: PALETTES };
-})(window.Manasa);
+})(window.Ratel);

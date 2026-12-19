@@ -78,8 +78,7 @@
 }
 .seg button[aria-pressed="true"] { background: var(--c-deep); color: var(--c-on-deep); }
 .seg .wordmark--rattil { font-size: 1.15rem; --wm-text: currentColor; }
-.seg .wordmark--uns { font-size: 1rem; --wm-text: currentColor; }
-
+.seg 
 .palette-list { display: flex; flex-direction: column; gap: 6px; }
 .palette-option {
   display: flex;

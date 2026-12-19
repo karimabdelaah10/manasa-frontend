@@ -5,8 +5,8 @@
    with the number = that child.
    After signing in the role from /auth/me decides the page.
    ========================================================= */
-window.Manasa = window.Manasa || {};
-window.Manasa.Pages = window.Manasa.Pages || {};
+window.Ratel = window.Ratel || {};
+window.Ratel.Pages = window.Ratel.Pages || {};
 
 (function (M) {
   'use strict';
@@ -80,7 +80,7 @@ window.Manasa.Pages = window.Manasa.Pages || {};
         /* the loader's logo from now on (the API has no age: the adult look for everyone) */
         var look = 'adults';
         document.documentElement.dataset.loader = look;
-        try { sessionStorage.setItem('manasa:look', look); } catch (x) {}
+        try { sessionStorage.setItem('ratel:look', look); } catch (x) {}
         var guardian = (me.roles || []).indexOf('guardian') !== -1;
         ok.querySelector('span').textContent = 'أهلًا ' + me.name + '، جارٍ فتح ' + (teacher ? 'لوحة المعلّم…' : guardian ? 'صفحة أبنائك…' : 'صفحتك…');
         reveal(ok, true);
@@ -98,4 +98,4 @@ window.Manasa.Pages = window.Manasa.Pages || {};
       });
     });
   };
-})(window.Manasa);
+})(window.Ratel);

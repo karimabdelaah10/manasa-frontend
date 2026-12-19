@@ -114,12 +114,7 @@ p { margin: 0; }
 /* the shadda shows in the accent color: accent layer behind, plain layer on top */
 .wordmark--rattil .wm-accent { color: var(--wm-mark, var(--c-accent)); }
 .wordmark--rattil .wm-plain { position: absolute; inset: 0; color: var(--wm-text, currentColor); }
-.wordmark--uns svg { height: 1.25em; width: auto; overflow: visible; }
-.wordmark--uns .uns-text { fill: var(--wm-text, currentColor); }
-.wordmark--uns .uns-mark { fill: var(--wm-mark, var(--c-accent)); }
 
-html[data-brand="rattil"] [data-brand-only="uns"],
-html[data-brand="uns"] [data-brand-only="rattil"] { display: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
@@ -138,11 +133,7 @@ html[data-brand="uns"] [data-brand-only="rattil"] { display: none !important; }
 }
 @keyframes ripple { to { transform: scale(1); opacity: 0; } }
 
-/* أُنس wordmark: fixed aspect so it never overlaps its neighbours */
-.wordmark--uns svg { height: 1.35em; width: calc(1.35em * 247 / 201.4); }
-.brand-text .wordmark--uns { font-size: 1.85rem; margin-bottom: 2px; }
-.seg .wordmark--uns { font-size: 1.25rem; }
-
+.brand-text .seg 
 /* ---------- loader + page transition (js/transitions.js) ----------
    The academy star turns round its still picture (the mushaf with the
    sound waves; after sign-in the child or the young man), and the count

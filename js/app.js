@@ -5,8 +5,8 @@
      sheets (dialog on desktop, draggable bottom sheet on phones)
    - page modules live in M.Pages[<body data-page>]
    ========================================================= */
-window.Manasa = window.Manasa || {};
-window.Manasa.Pages = window.Manasa.Pages || {};
+window.Ratel = window.Ratel || {};
+window.Ratel.Pages = window.Ratel.Pages || {};
 
 (function (M) {
   'use strict';
@@ -24,17 +24,15 @@ window.Manasa.Pages = window.Manasa.Pages || {};
       '<span class="brand-mark"><img data-logo="academy-nowave" src="images/logo/academy-navy-nowave.webp" alt="" width="58" height="58"></span>' +
       '<span class="brand-text">' +
         '<span class="wordmark wordmark--rattil" data-brand-only="rattil"><span class="wm-accent">رتّل</span><span class="wm-plain" aria-hidden="true">رتل</span></span>' +
-        '<span class="wordmark wordmark--uns" data-brand-only="uns" aria-label="أُنس"><svg viewBox="0 0 247 201.4"><use href="#uns-wordmark"/></svg></span>' +
         '<span class="brand-tagline" data-brand-only="rattil">اقرأ، وارتقِ، ورتّل</span>' +
-        '<span class="brand-tagline" data-brand-only="uns">في صُحبة القرآن… أُنس</span>' +
       '</span></a>';
 
   var SWITCHER =
     '<div class="brand-switcher" data-switcher>' +
       '<button class="switcher-toggle" type="button" aria-expanded="false" aria-controls="switcher-panel" data-switcher-toggle>' +
-        '<svg width="22" height="22"><use href="#i-palette"/></svg><span class="label">الاسم والألوان</span><span class="chip-dots" aria-hidden="true"><i></i><i></i></span></button>' +
-      '<div class="switcher-panel" id="switcher-panel" role="dialog" aria-label="اختيار الاسم والألوان" data-switcher-panel data-lenis-prevent>' +
-        '<span class="sheet-grab" aria-hidden="true"></span><h2>الاسم والألوان</h2><div data-brand-controls></div></div>' +
+        '<svg width="22" height="22"><use href="#i-palette"/></svg><span class="label">الألوان</span><span class="chip-dots" aria-hidden="true"><i></i><i></i></span></button>' +
+      '<div class="switcher-panel" id="switcher-panel" role="dialog" aria-label="اختيار الألوان" data-switcher-panel data-lenis-prevent>' +
+        '<span class="sheet-grab" aria-hidden="true"></span><h2>الألوان</h2><div data-brand-controls></div></div>' +
     '</div><div class="switcher-scrim" data-switcher-scrim></div>';
 
   /* ---------- shell ---------- */
@@ -281,4 +279,4 @@ window.Manasa.Pages = window.Manasa.Pages || {};
       intro();
     });
   });
-})(window.Manasa);
+})(window.Ratel);

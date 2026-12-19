@@ -1,10 +1,10 @@
-# manasa-frontend
+# ratel-frontend
 
-Frontend for the Quran memorization academy (رتّل / أُنس). Plain HTML + CSS + JS, served directly by Apache.
+Frontend for the Quran memorization academy (رتّل). Plain HTML + CSS + JS, served directly by Apache.
 
 ## Run
 
-Put the folder at `/var/www/html/manasa-frontend` and open `http://localhost/manasa-frontend/`.
+Put the folder at `/var/www/html/ratel-frontend` and open `http://localhost/ratel-frontend/`.
 
 ## Structure
 
@@ -40,17 +40,16 @@ js/
   main.js        smooth scroll, anchors, ripples, init order
 images/
   logo/          academy / adults / kids logos per palette; academy-*-nowave = bars removed
-  brand/         أُنس wordmark, favicon
+  brand/         favicon
 ```
 
 ## Decisions so far
 
 - Default palette: كحلي وذهبي. Also available: أخضر وبرتقالي، ذهبي وزمردي.
-- Names: رتّل (default) and أُنس (Kufi with star).
 - Fonts: Reem Kufi (headings), IBM Plex Sans Arabic (text), Amiri Quran (ayat), Baloo Bhaijaan 2 (kids).
 - Logo bars: erased from the image and redrawn as moving SVG bars.
 - Mobile: bottom tab bar + "المزيد" full menu; name/palette in a bottom sheet and inside the menu.
-- Slogan: رتّل «اقرأ، وارتقِ، ورتّل» / أُنس «في صُحبة القرآن… أُنس». Shown under the header logo (replaces the tagline), under the big hero logo, in a large band after the hero (css/slogan.css, js/slogan.js) — and in the footer once it's built.
+- Slogan: رتّل «اقرأ، وارتقِ، ورتّل». Shown under the header logo (replaces the tagline), under the big hero logo, in a large band after the hero (css/slogan.css, js/slogan.js) — and in the footer once it's built.
 - English version: postponed.
 - Homepage sections: Hero → slogan band → البرامج → كيف نعمل → متابعة الأسرة → فردية أم مجلس → انضم كمعلّم → الأسئلة الشائعة → الدعوة الأخيرة → الفوتر.
 - Kids program: ages 5–12.
@@ -62,9 +61,9 @@ images/
 
 ## API
 
-`js/api.js` talks to `manasa-backend` (`/api/v1`). On `localhost` / `127.0.0.1` it uses `http://localhost:8085/api/v1`. Anywhere else it needs the address set before `api.js` loads, e.g. `<script>window.MANASA_API = 'https://…/api/v1'</script>`; without it the pages say «السيرفر مش متاح». The backend's CORS list (`CORS_ALLOWED_ORIGINS`) must include the page's origin.
+`js/api.js` talks to `ratel-backend` (`/api/v1`). On `localhost` / `127.0.0.1` it uses `http://localhost:8085/api/v1`. Anywhere else it needs the address set before `api.js` loads, e.g. `<script>window.RATEL_API = 'https://…/api/v1'</script>`; without it the pages say «السيرفر مش متاح». The backend's CORS list (`CORS_ALLOWED_ORIGINS`) must include the page's origin.
 
-The access token lives in `localStorage` (`manasa:token`); the signed-in user in `sessionStorage` (`manasa:me`). `js/data.js` (the old demo data) is no longer loaded by any page.
+The access token lives in `localStorage` (`ratel:token`); the signed-in user in `sessionStorage` (`ratel:me`). `js/data.js` (the old demo data) is no longer loaded by any page.
 
 ## Cache busting
 

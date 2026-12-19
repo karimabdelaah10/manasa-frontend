@@ -6,8 +6,8 @@
             postponement request and its status, upcoming halaqas, batch,
             attendance and the teacher's notes (from the report).
    ========================================================= */
-window.Manasa = window.Manasa || {};
-window.Manasa.Pages = window.Manasa.Pages || {};
+window.Ratel = window.Ratel || {};
+window.Ratel.Pages = window.Ratel.Pages || {};
 
 (function (M) {
   'use strict';
@@ -284,4 +284,4 @@ window.Manasa.Pages = window.Manasa.Pages || {};
       if (location.hash && location.hash !== '#alerts') setTimeout(function () { var el = document.querySelector(location.hash); el && el.scrollIntoView({ behavior: 'smooth' }); }, 500);
     }
   };
-})(window.Manasa);
+})(window.Ratel);

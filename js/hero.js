@@ -7,7 +7,7 @@
    - phones: the logo sways on its own (no pointer to follow)
    - scroll: copy and visual drift apart with parallax
    ========================================================= */
-window.Manasa = window.Manasa || {};
+window.Ratel = window.Ratel || {};
 
 (function (M) {
   'use strict';
@@ -140,4 +140,4 @@ window.Manasa = window.Manasa || {};
   }
 
   M.Hero = { init: init };
-})(window.Manasa);
+})(window.Ratel);

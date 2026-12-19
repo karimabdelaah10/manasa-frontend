@@ -10,14 +10,14 @@
   <script>
     (function () {
       try {
-        var s = JSON.parse(localStorage.getItem('manasa:brand') || '{}');
+        var s = JSON.parse(localStorage.getItem('ratel:brand') || '{}');
         if (s.palette) document.documentElement.dataset.palette = s.palette;
         if (s.brand) document.documentElement.dataset.brand = s.brand;
-        var nv = sessionStorage.getItem('manasa:nav');
-        if (nv) { document.documentElement.classList.add('is-entering'); document.documentElement.dataset.navFrom = nv; sessionStorage.removeItem('manasa:nav'); }
-        else if (!sessionStorage.getItem('manasa:seen')) document.documentElement.classList.add('is-entering');   /* first open of the site: the loader too */
-        sessionStorage.setItem('manasa:seen', '1');
-        var lk = sessionStorage.getItem('manasa:look');   /* loader logo: kids / adults after sign-in */
+        var nv = sessionStorage.getItem('ratel:nav');
+        if (nv) { document.documentElement.classList.add('is-entering'); document.documentElement.dataset.navFrom = nv; sessionStorage.removeItem('ratel:nav'); }
+        else if (!sessionStorage.getItem('ratel:seen')) document.documentElement.classList.add('is-entering');   /* first open of the site: the loader too */
+        sessionStorage.setItem('ratel:seen', '1');
+        var lk = sessionStorage.getItem('ratel:look');   /* loader logo: kids / adults after sign-in */
         if (lk) document.documentElement.dataset.loader = lk;
       } catch (e) {}
     })();
@@ -50,16 +50,16 @@
       <a class="back-link" href="index.html"><svg><use href="#i-arrow"/></svg>الرئيسية</a>
       <span class="mini-brand">
         <span class="wordmark wordmark--rattil" data-brand-only="rattil"><span class="wm-accent">رتّل</span><span class="wm-plain" aria-hidden="true">رتل</span></span>
-        <span class="wordmark wordmark--uns" data-brand-only="uns" aria-label="أُنس"><svg viewBox="0 0 247 201.4"><use href="#uns-wordmark"/></svg></span>
+        
       </span>
     </div>
     <a class="brand" href="index.html" aria-label="الصفحة الرئيسية">
       <span class="brand-mark"><img data-logo="academy-nowave" src="images/logo/academy-navy-nowave.webp" alt="" width="58" height="58"></span>
       <span class="brand-text">
         <span class="wordmark wordmark--rattil" data-brand-only="rattil"><span class="wm-accent">رتّل</span><span class="wm-plain" aria-hidden="true">رتل</span></span>
-        <span class="wordmark wordmark--uns" data-brand-only="uns" aria-label="أُنس"><svg viewBox="0 0 247 201.4"><use href="#uns-wordmark"/></svg></span>
+        
         <span class="brand-tagline" data-brand-only="rattil">اقرأ، وارتقِ، ورتّل</span>
-        <span class="brand-tagline" data-brand-only="uns">في صُحبة القرآن… أُنس</span>
+        
       </span>
     </a>
     <div class="auth-brand-mid">

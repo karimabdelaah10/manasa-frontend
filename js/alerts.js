@@ -3,7 +3,7 @@
    with /alerts/{id}/read. The list opens in a sheet (a bottom
    sheet on phones). Used by the teacher and the student pages.
    ========================================================= */
-window.Manasa = window.Manasa || {};
+window.Ratel = window.Ratel || {};
 
 (function (M) {
   'use strict';
@@ -54,4 +54,4 @@ window.Manasa = window.Manasa || {};
   };
 
   M.Alerts = A;
-})(window.Manasa);
+})(window.Ratel);

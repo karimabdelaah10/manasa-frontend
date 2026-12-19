@@ -4,7 +4,7 @@
    Works on anything already in the page and anything added
    later (call M.Forms.enhance(root) after inserting markup).
    ========================================================= */
-window.Manasa = window.Manasa || {};
+window.Ratel = window.Ratel || {};
 
 (function (M) {
   'use strict';
@@ -204,4 +204,4 @@ window.Manasa = window.Manasa || {};
   });
 
   M.Forms = { enhance: enhance, validate: validate, setError: setError, clearError: clearError, ar: ar, toLatin: toLatin };
-})(window.Manasa);
+})(window.Ratel);

@@ -4,8 +4,8 @@
    ③ recitation: record in the browser or upload a file
    ④ weekly availability grid  ⑤ review
    ========================================================= */
-window.Manasa = window.Manasa || {};
-window.Manasa.Pages = window.Manasa.Pages || {};
+window.Ratel = window.Ratel || {};
+window.Ratel.Pages = window.Ratel.Pages || {};
 
 (function (M) {
   'use strict';
@@ -256,4 +256,4 @@ window.Manasa.Pages = window.Manasa.Pages || {};
     syncWa(false); syncIjaza(false); countAvail();
     upBox.hidden = mode() !== 'upload'; recRoot.hidden = mode() === 'upload';
   };
-})(window.Manasa);
+})(window.Ratel);

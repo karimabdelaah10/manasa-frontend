@@ -5,8 +5,8 @@
    "self" → one card about you, "child" → one card per child,
    "both" → you + the children.
    ========================================================= */
-window.Manasa = window.Manasa || {};
-window.Manasa.Pages = window.Manasa.Pages || {};
+window.Ratel = window.Ratel || {};
+window.Ratel.Pages = window.Ratel.Pages || {};
 
 (function (M) {
   'use strict';
@@ -303,4 +303,4 @@ window.Manasa.Pages = window.Manasa.Pages || {};
       if (r) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }
     }
   };
-})(window.Manasa);
+})(window.Ratel);

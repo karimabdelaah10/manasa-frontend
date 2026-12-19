@@ -4,7 +4,7 @@
    - a text field is left filled and valid
    Used on the login and both application pages.
    ========================================================= */
-window.Manasa = window.Manasa || {};
+window.Ratel = window.Ratel || {};
 
 (function (M) {
   'use strict';
@@ -80,4 +80,4 @@ window.Manasa = window.Manasa || {};
 
   M.sparkle = burst;
   document.addEventListener('DOMContentLoaded', function () { init(document); });
-})(window.Manasa);
+})(window.Ratel);

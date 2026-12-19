@@ -9,7 +9,7 @@
    - teacher absence: counts for no one, gets a make-up
    - teacher is paid per scheduled hour
    ========================================================= */
-window.Manasa = window.Manasa || {};
+window.Ratel = window.Ratel || {};
 
 (function (M) {
   'use strict';
@@ -139,4 +139,4 @@ window.Manasa = window.Manasa || {};
     monthStats: monthStats,
     today: today, at: at, fmt: { ar: ar, time: time, date: date, when: when, day: dayName, money: money, num: num, WD: WD }
   };
-})(window.Manasa);
+})(window.Ratel);

@@ -4,7 +4,7 @@
    [data-reveal-stagger]  its children rise in one after another
    [data-type-card]       cards slide in from their own side
    ========================================================= */
-window.Manasa = window.Manasa || {};
+window.Ratel = window.Ratel || {};
 
 (function (M) {
   'use strict';
@@ -53,4 +53,4 @@ window.Manasa = window.Manasa || {};
   }
 
   M.Reveal = { init: init };
-})(window.Manasa);
+})(window.Ratel);

@@ -5,7 +5,7 @@
    - "المزيد" tab opens the full menu with a circle reveal
      that grows from the tab itself
    ========================================================= */
-window.Manasa = window.Manasa || {};
+window.Ratel = window.Ratel || {};
 
 (function (M) {
   'use strict';
@@ -80,4 +80,4 @@ window.Manasa = window.Manasa || {};
   }
 
   M.Header = { init: init };
-})(window.Manasa);
+})(window.Ratel);

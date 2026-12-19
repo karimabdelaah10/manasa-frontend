@@ -3,7 +3,7 @@
 
    Base URL:
    - the page runs on localhost / 127.0.0.1 → http://localhost:8085/api/v1
-   - otherwise window.MANASA_API (set it before this file loads)
+   - otherwise window.RATEL_API (set it before this file loads)
    - else: no server → "السيرفر مش متاح" (no production URL is invented)
 
    Token: access token in localStorage (try/catch). A 401 calls
@@ -11,12 +11,12 @@
    one) and retries the call; if refresh fails, sign out → login.html.
    A 403 (suspended / pending) shows the API's message and signs out.
    ========================================================= */
-window.Manasa = window.Manasa || {};
+window.Ratel = window.Ratel || {};
 
 (function (M) {
   'use strict';
 
-  var TOKEN = 'manasa:token', ME = 'manasa:me', FLASH = 'manasa:flash';
+  var TOKEN = 'ratel:token', ME = 'ratel:me', FLASH = 'ratel:flash';
   var DOWN = 'السيرفر مش متاح دلوقتي. جرّب كمان شوية.';
 
   /* ---------- storage (never throws) ---------- */
@@ -27,7 +27,7 @@ window.Manasa = window.Manasa || {};
   function base() {
     var h = location.hostname;
     if (h === 'localhost' || h === '127.0.0.1') return 'http://localhost:8085/api/v1';
-    var b = window.MANASA_API;
+    var b = window.RATEL_API;
     return b ? String(b).replace(/\/+$/, '') : null;
   }
 
@@ -39,7 +39,7 @@ window.Manasa = window.Manasa || {};
   }
 
   /* ---------- session ---------- */
-  function clear() { del(TOKEN); del('manasa:exp'); del(ME, true); del('manasa:look', true); }
+  function clear() { del(TOKEN); del('ratel:exp'); del(ME, true); del('ratel:look', true); }
   function keep(r) {                       /* a token answer: save the token */
     set(TOKEN, r.access_token);
     if (r.user) set(ME, JSON.stringify(r.user), true);
@@ -217,4 +217,4 @@ window.Manasa = window.Manasa || {};
       return e.message || 'حصلت مشكلة. جرّب تاني.';
     }
   };
-})(window.Manasa);
+})(window.Ratel);

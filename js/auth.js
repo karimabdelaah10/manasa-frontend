@@ -3,7 +3,7 @@
    Adds the name/colours switcher, starts the shared modules,
    plays the page intro, then the page's own module.
    ========================================================= */
-window.Manasa = window.Manasa || {};
+window.Ratel = window.Ratel || {};
 
 (function (M) {
   'use strict';
@@ -73,4 +73,4 @@ window.Manasa = window.Manasa || {};
     if (page && M.Pages && M.Pages[page]) M.Pages[page]();
     intro();
   });
-})(window.Manasa);
+})(window.Ratel);
