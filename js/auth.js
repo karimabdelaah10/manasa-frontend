@@ -17,11 +17,11 @@ window.Ratel = window.Ratel || {};
   var SWITCHER =
     '<div class="brand-switcher" data-switcher>' +
       '<button class="switcher-toggle" type="button" aria-expanded="false" aria-controls="switcher-panel" data-switcher-toggle>' +
-        '<svg width="22" height="22"><use href="#i-palette"/></svg><span class="label">الاسم والألوان</span>' +
+        '<svg width="22" height="22"><use href="#i-palette"/></svg><span class="label">الألوان</span>' +
         '<span class="chip-dots" aria-hidden="true"><i></i><i></i></span>' +
       '</button>' +
-      '<div class="switcher-panel" id="switcher-panel" role="dialog" aria-label="اختيار الاسم والألوان" data-switcher-panel>' +
-        '<span class="sheet-grab" aria-hidden="true"></span><h2>الاسم والألوان</h2><div data-brand-controls></div>' +
+      '<div class="switcher-panel" id="switcher-panel" role="dialog" aria-label="اختيار الألوان" data-switcher-panel>' +
+        '<span class="sheet-grab" aria-hidden="true"></span><h2>الألوان</h2><div data-brand-controls></div>' +
       '</div>' +
     '</div><div class="switcher-scrim" data-switcher-scrim></div>';
 
