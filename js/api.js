@@ -147,6 +147,10 @@ window.Manasa = window.Manasa || {};
         return r.user;
       });
     },
+    /* own password (the whole family for a guardian/child); the answer carries a fresh token */
+    changePassword: function (data) {
+      return request('POST', '/auth/password', data).then(function (r) { if (r && r.access_token) keep(r); return r; });
+    },
     logout: function () {
       var done = function () { clear(); };
       if (!get(TOKEN)) return Promise.resolve(done());

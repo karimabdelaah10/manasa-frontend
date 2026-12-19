@@ -47,9 +47,11 @@ window.Manasa.Pages = window.Manasa.Pages || {};
     };
     if (side) side.innerHTML = BRAND + '<nav class="app-nav" aria-label="القائمة">' + o.nav.map(link).join('') + '</nav>' +
       '<div class="app-user"><span class="av" data-c="' + o.color + '">' + o.initial + '</span><div><b>' + M.esc(o.name) + '</b><small>' + o.sub + '</small></div>' +
+      '<button type="button" class="icon-btn" data-password aria-label="تغيير كلمة السر"><svg><use href="#i-lock"/></svg></button>' +
       '<button type="button" class="icon-btn" data-logout aria-label="تسجيل الخروج"><svg><use href="#i-logout"/></svg></button></div>';
     if (top) top.innerHTML = BRAND + '<span class="grow"></span>' +
       (o.bell ? '<a class="icon-btn" href="' + o.bell + '" aria-label="التنبيهات"><svg><use href="#i-bell"/></svg><span class="dot"></span></a>' : '') +
+      '<button type="button" class="icon-btn" data-password aria-label="تغيير كلمة السر"><svg><use href="#i-lock"/></svg></button>' +
       '<button type="button" class="icon-btn" data-logout aria-label="تسجيل الخروج"><svg><use href="#i-logout"/></svg></button>' +
       '<span class="av" data-c="' + o.color + '">' + o.initial + '</span>';
     if (tabs) {
@@ -73,7 +75,41 @@ window.Manasa.Pages = window.Manasa.Pages || {};
         delete document.documentElement.dataset.loader;
         M.Api.logout().then(function () { M.leave ? M.leave('login.html') : (location.href = 'login.html'); });
       });
+      document.addEventListener('click', function (e) {
+        if (e.target.closest('[data-password]')) passwordSheet();
+      });
     }
+  }
+
+  /* ---------- change own password ---------- */
+  function passwordSheet() {
+    var me = M.Api.me() || {}, family = !!me.is_child || (me.roles || []).indexOf('guardian') !== -1;
+    var f = function (id, label, ac) {
+      return '<div class="field"><label for="' + id + '">' + label + '</label><div class="control"><input id="' + id + '" type="password" dir="ltr" autocomplete="' + ac + '" required minlength="8" data-msg="اكتب كلمة السر" data-msg-short="كلمة السر ٨ حروف على الأقل"></div></div>';
+    };
+    var sh = M.sheet({
+      title: 'تغيير كلمة السر',
+      body: '<div class="form-stack">' + f('pw-cur', 'كلمة السر الحالية', 'current-password') + f('pw-new', 'كلمة السر الجديدة', 'new-password') + f('pw-new2', 'اكتبها تاني', 'new-password') +
+        (family ? '<p class="notice"><svg><use href="#i-info"/></svg><span>كلمة السر واحدة للأسرة كلها، فهتتغيّر لكل أفراد الأسرة، وأي جهاز تاني داخل بيها هيخرج.</span></p>' : '<p class="notice"><svg><use href="#i-info"/></svg><span>أي جهاز تاني داخل بحسابك هيخرج.</span></p>') +
+        '<p class="notice notice--error" data-err hidden><svg><use href="#i-alert"/></svg><span></span></p></div>',
+      foot: '<button type="button" class="btn btn--accent" data-save><span class="lbl">غيّر كلمة السر</span><svg><use href="#i-lock"/></svg><span class="spin" aria-hidden="true"></span></button>'
+    });
+    var save = sh.querySelector('[data-save]'), err = sh.querySelector('[data-err]');
+    var field = function (id) { return sh.querySelector('#' + id).closest('.field'); };
+    save.addEventListener('click', function () {
+      if (!M.Forms.validate(sh)) return;
+      var cur = sh.querySelector('#pw-cur').value, nw = sh.querySelector('#pw-new').value, nw2 = sh.querySelector('#pw-new2').value;
+      if (nw !== nw2) { M.Forms.setError(field('pw-new2'), 'الكلمتين مش زي بعض'); return; }
+      err.hidden = true; save.classList.add('is-loading'); save.disabled = true;
+      M.Api.changePassword({ current_password: cur, password: nw, password_confirmation: nw2 }).then(function () {
+        M.closeSheet(); M.toast('اتغيّرت كلمة السر.');
+      }, function (e) {
+        save.classList.remove('is-loading'); save.disabled = false;
+        var map = { current_password: 'pw-cur', password: 'pw-new', password_confirmation: 'pw-new2' }, shown = false;
+        Object.keys(e.errors || {}).forEach(function (k) { if (map[k]) { M.Forms.setError(field(map[k]), e.errors[k][0]); shown = true; } });
+        if (!shown) { err.querySelector('span').textContent = e.status === 429 ? 'محاولات كتير. استنى دقيقة وجرّب تاني.' : M.ui.msg(e); err.hidden = false; }
+      });
+    });
   }
 
   /* ---------- progress ring ---------- */
