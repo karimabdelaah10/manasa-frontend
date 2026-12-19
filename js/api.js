@@ -24,11 +24,14 @@ window.Ratel = window.Ratel || {};
   function set(k, v, s) { try { (s ? sessionStorage : localStorage).setItem(k, v); } catch (e) {} }
   function del(k, s) { try { (s ? sessionStorage : localStorage).removeItem(k); } catch (e) {} }
 
+  /* the live API (change this one line when the domain is ready) */
+  var LIVE_API = 'https://179-198-215-56.sslip.io/api/v1';
+
   function base() {
     var h = location.hostname;
+    if (window.RATEL_API) return String(window.RATEL_API).replace(/\/+$/, '');
     if (h === 'localhost' || h === '127.0.0.1') return 'http://localhost:8085/api/v1';
-    var b = window.RATEL_API;
-    return b ? String(b).replace(/\/+$/, '') : null;
+    return LIVE_API;
   }
 
   function ApiError(status, body, extra) {
