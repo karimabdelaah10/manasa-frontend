@@ -133,7 +133,7 @@ p { margin: 0; }
 }
 @keyframes ripple { to { transform: scale(1); opacity: 0; } }
 
-.brand-text .seg 
+
 /* ---------- loader + page transition (js/transitions.js) ----------
    The academy star turns round its still picture (the mushaf with the
    sound waves; after sign-in the child or the young man), and the count

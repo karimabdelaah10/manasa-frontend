@@ -272,7 +272,7 @@ body.auth {
   .auth-mtop .back-link { color: var(--c-on-deep); }
   .auth-mtop .back-link:hover { background: color-mix(in srgb, var(--c-on-deep) 10%, transparent); color: #fff; }
   .auth-mtop .mini-brand { display: flex; align-items: center; gap: 8px; color: var(--c-on-deep); font-family: var(--f-display); font-weight: 700; font-size: 1.15rem; }
-  .auth-mtop .mini-brand   .auth-mtop .mini-brand { --wm-text: var(--c-on-deep); --wm-mark: var(--c-accent); }
+  .auth-mtop .mini-brand { --wm-text: var(--c-on-deep); --wm-mark: var(--c-accent); }
 }
 
 /* the floating name/colours button stays out of the way of the sticky buttons */
